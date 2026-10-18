@@ -1,0 +1,45 @@
+{
+    "summary": "the 2021/22 agricultural outlook presents a mixed landscape for noncitrus fruits, citrus, and tree nuts, characterized by significant weather-related production uncertainties and generally strong grower prices. noncitrus fruit production is forecast to rise overall, with increases in apples, grapes, peaches, cranberries, and cherries, while pear production is expected to decline slightly. however, the northwest heat dome and ongoing california drought have introduced uncertainty regarding yield quality and quantity, particularly for tree fruits. citrus production hit a three-year low due to greening disease, extreme cold in texas, and drought in california, leading to higher prices despite lower volumes. tree nut supplies are forecast down from record highs, with almonds and walnuts facing declines due to frost and drought, likely supporting higher grower prices. consumer demand remains robust, driven by health trends and pandemic-era consumption habits, though supply chain disruptions and trade tariffs (particularly with china) impact export markets. for farmers, the key takeaway is that while some crops see increased production, weather volatility and input costs (water, labor) are critical risks, and price strength is currently supported by constrained supplies in several major commodities.",
+    "apple": {
+        "summary": "u.s. apple production for the 2021/22 season is forecast at 10,525 million pounds, an increase of 3% from the previous year but down 5% from 2019/20 levels. washington state, the largest producer, is forecast to have a 7% increase in production to 7,400 million pounds, though growers are monitoring for heat damage from the june/july heat dome which could reduce yields or quality. other states like pennsylvania and virginia show increases, while michigan and new york face declines due to frost and poor pollination. prices are expected to remain strong due to reduced fresh-market holdings in june 2021, but downward pressure may occur if the large washington crop materializes and exports remain sluggish due to high tariffs in india and china. processing prices may also face pressure if heat-damaged fruit shifts to the processing market.",
+        "yield": "19,000 LB / ACRE",
+        "price": "0.244 $ / LB"
+    },
+    "avocado": {
+        "summary": "u.s. avocado production has declined by 9% between the 2008\u201310 and 2018\u201320 periods, attributed to wildfires and mandatory water reductions encouraging some growers to abandon orchards. despite domestic production declines, per capita availability has increased by 88%, keeping prices adequate for u.s. growers. the market is heavily influenced by imports, which now account for 90% of availability. mexico is the dominant supplier, with exports increasing 260% over the last decade, primarily from michoac\u00e1n. peru has emerged as a new competitor, supplying avocados during the summer months when mexican shipments are lighter. california growers must balance harvest timing to avoid price pressure from these import surges.",
+        "yield": "2.87 TONS / ACRE",
+        "price": "2,430 $ / TON"
+    },
+    "grape": {
+        "summary": "the 2021 u.s. grape harvest in california and washington is forecast to be 6.47 million tons, up 9% from 2020, despite drought and heat conditions. california table-type grape production is expected to rise 8% to 1.2 million tons. shipments from the coachella valley were down 17% due to heat, but central california shipments were up 9%. california table grape prices were up every month compared to the previous year. imports from mexico were down 2% from may through august, but total domestic and imported shipments were 6% higher than last year. the industry faces competition from imports, particularly from peru and mexico, which are extending their seasons and overlapping with u.s. production periods.",
+        "yield": "6.92 TONS / ACRE",
+        "price": "908 $ / TON"
+    },
+    "grapefruit": {
+        "summary": "u.s. grapefruit production for the 2020/21 season was significantly impacted, with texas reaching a 28-year low due to winter storm uri, which destroyed half the predicted crop. florida led production with 174,000 tons, though bearing acreage decreased by 16% due to citrus greening disease. california production fell 17% due to prolonged drought. total domestic availability dropped 17% to 1.41 pounds per capita. consequently, average grower prices rose sharply, with the on-tree equivalent price increasing from $17.96 in 2019/20 to $25.19 in 2020/21. imports of fresh grapefruit increased by 31% to fill the supply gap, while exports decreased by 17%.",
+        "yield": "457 BOXES / ACRE",
+        "price": "24.33 $ / BOX, ON TREE EQUIV"
+    },
+    "lemon": {
+        "summary": "the u.s. lemon crop in 2020/21 was the smallest in five years at 884,000 tons, with arizona experiencing a 50% volume decline in fresh market lemons due to heat damage and aging groves. california saw a 2% decline. fresh lemon imports surged by 22% (66 million pounds), primarily from argentina, mexico, and chile, offsetting lower domestic production. despite increased imports, u.s. grower prices increased by 7%, rising from $27.76 in 2019/20 to $29.86 in 2020/21. exports lagged 16% behind 2019/20 levels, reaching a 30-year low, indicating strong domestic demand absorbing the available supply.",
+        "yield": "428 BOXES / ACRE",
+        "price": "23.3 $ / BOX, ON TREE EQUIV"
+    },
+    "peach": {
+        "summary": "total u.s. peach production in 2021 is forecast to be up 13% from the previous year, marking the largest crop since 2017. california freestone peach production is forecast to increase 23% to 270,000 tons despite drought and heat, with harvest ending in mid-october. south carolina and georgia are also forecast to see increases of 10% and 8%, respectively. conversely, clingstone peach production for processing in california is down 3-9% depending on the source. the base price agreement for cling peaches was ratified at $518 per ton, up 4% from the previous year, reflecting tighter processing supplies.",
+        "yield": "13.7 TONS / ACRE",
+        "price": "763 $ / TON"
+    },
+    "pear": {
+        "summary": "the 2021/22 u.s. pear harvest is forecast at 670,000 tons, down less than 1% from the previous season but lower than the 2017\u201319 average. washington, the largest producer, is expected to see a 19% decrease in production. in contrast, oregon and california are forecast to increase production by 10% and 39%, respectively, overcoming earlier issues like drought and stinkbug damage. the northwest heat wave may negatively impact final yields, but traditional pear tree architecture may offer some protection against heat damage compared to modern apple orchards. no specific price forecasts are detailed for pears in this report, but the shift in production geography suggests regional market dynamics are shifting.",
+        "yield": "15.6 TONS / ACRE",
+        "price": "565 $ / TON"
+    },
+    "factors": [
+        "weather extremes: record high heat in the pacific northwest (heat dome), drought in california, and severe cold/frost in texas and michigan have significantly impacted yields, quality, and worker safety across multiple commodities.",
+        "disease pressure: citrus greening disease (hlb) continues to reduce bearing acreage and productivity in florida, texas, and california, creating long-term supply constraints for citrus.",
+        "trade policies and tariffs: high retaliatory tariffs on u.s. apples and cherries in china and india, along with port congestion and shipping delays, have suppressed export markets and increased domestic supply pressure.",
+        "import competition: increased imports from mexico, peru, and chile for avocados, blueberries, strawberries, and grapes are expanding the total market supply and competing directly with u.s. growers during overlapping seasonal windows.",
+        "consumer demand trends: strong consumer interest in healthy diets and perceived immune benefits (especially for citrus) has driven per capita availability and prices up, even amidst supply chain disruptions."
+    ]
+}
