@@ -1,0 +1,10 @@
+# DeLLMa-Naive as the authors scored Stocks (results.sh).
+# Caution: with a per-action softmax the expected utility of an action is 1 / (its number of
+# samples), so the least sampled action wins. Kept only to reproduce the authors' numbers.
+kind: dellma
+temperature: 0.0
+sampling:
+  kind: uniform_actions
+  total_samples: 50
+aggregations:
+  pairs: {comparisons: rank2pairs, alpha: 2.0e-8, softmax: action}

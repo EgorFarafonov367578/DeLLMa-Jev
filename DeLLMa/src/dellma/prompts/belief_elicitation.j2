@@ -1,0 +1,21 @@
+I would like to adopt a decision making under uncertainty framework to make my decision. The goal of you, the decision maker, is to choose an optimal action, while accounting for uncertainty in the unknown state. The first step of this procedure is for you to produce a belief distribution over the future state. The state is a vector of {{ variables | length }} elements, each of which is a random variable. The state variables are enumerated below:
+{%- for name, description in variables.items() %}
+
+- {{ name }}: {{ description }}
+{%- endfor %}
+
+You should format your response as a JSON object with {{ variables | length }} keys, wherein each key should be a state variable from the list above. 
+
+Each key should map to a JSON object with {{ values_per_variable }} keys, each of which is a string that describes the value of the state variable. Together, these keys should enumerate the top {{ values_per_variable }} most likely values of the state variable. Each key should map to your belief verbalized in natural language. If the state variable is continuous (e.g. changes to a quantity), you should discretize it into {{ values_per_variable }} bins.
+
+You should strictly choose your belief from the following list: 'very likely', 'likely', 'somewhat likely', 'somewhat unlikely', 'unlikely', 'very unlikely'.
+For example, if one of the state variable is 'climate condition', and the top 3 most likely values are 'drought', 'heavy precipitation', and 'snowstorm', then your response should be formatted as follows:
+{
+    "climate condition": {
+        "drought": "somewhat likely",
+        "heavy precipitation": "very likely",
+        "snowstorm": "unlikely"
+    },
+    ...
+}
+

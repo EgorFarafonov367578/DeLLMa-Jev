@@ -1,57 +1,119 @@
 # DeLLMa: Decision Making Under Uncertainty with Large Language Models
 
-[Project Website](https://DeLLMa.github.io) | [Implementation](https://github.com/DeLLMa/DeLLMa/)
+Reimplementation of [DeLLMa](https://dellma.github.io) (Liu, Fu, Yogatama, Neiswanger, ICLR 2025)
+on top of the authors' [code](https://github.com/DeLLMa/DeLLMa). One agent, configured by YAML,
+for every domain; typed LLM answers via structured output; one command per experiment.
 
-Setup the environment by first downloading this repository and then running:
+The prompts are the authors' prompts, byte for byte, and the evaluator reproduces the authors'
+numbers on their recorded runs — both are checked by tests (see [Tests](#tests)).
 
-```
-pip install -e .
-```
+## Method
 
-Reproduce DeLLMa results by running
+| Paper | Code |
+|---|---|
+| Decision problem P = (G, A, C) | `problem.DecisionProblem`, built by `domain.Domain` from `configs/domains/*.yaml` |
+| §3.1 State enumeration | `state_variables` in the domain config |
+| §3.2 State forecasting, Alg. 1 | `forecasting.Forecaster` (once per domain and LLM, stored in `artifacts/`), `beliefs.BeliefDistribution` |
+| §3.3 Utility elicitation, Alg. 2 | `sampling` (variance reduction, overlapping minibatches), `methods.dellma.DeLLMa`, `methods.utility` (Rank2Pairs / One-vs-All, Bradley–Terry) |
+| §3.4 Expected utility maximization | `methods.utility.decide_by_expected_utility` |
+| Baselines (§4) | `methods.direct` (zero-shot, self-consistency), `methods.chain_of_thought` |
+| Metrics (§4, App. B) | `evaluation`: accuracy and normalized utility by number of actions |
 
-```
-bash ./results.sh
-```
+Every method has three phases: `plan` (sampling, no LLM, seeded), `elicit` (LLM calls) and
+`decide` (pure math). DeLLMa-Pairs and DeLLMa-Top1 are two `aggregations` of the same
+elicitation, so one run scores both.
 
-## Baselines
+## Quick start
 
-* Query GPT-4 for baseline methods. `[AGENT]` can be chosen from `{farmer, trader}`, and `[BASELINE]` can be chosen from `{zero-shot, cot, self-consistency}`
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
+echo "LLM_API_KEY=..." > .env          # an OpenAI-compatible API key (routerai by default)
 
-```
-python main.py --agent_name [AGENT] --dellma_mode [BASELINE] --results_path PATH/TO/RESULT
-```
-
-* Evaluate performance of baseline methods.
-
-```
-python evalute_dellma.py --agent_name [AGENT] --pref_enum_mode [BASELINE] --results_path PATH/TO/RESULT
-```
-
-## DeLLMa Agents
-
-* Query GPT-4 for DeLLMa-Naive. Here, `[SIZE]` denotes the **total samples size** we use for DeLLMa-Naive (i.e. distributed across all actions). We use 50 in our paper.
-
-```
-python main.py --agent_name [AGENT] --dellma_mode rank --sample_size [SIZE] --results_path PATH/TO/RESULT
+dellma run -d agriculture-2021 -l qwen3.7-flash -m zero-shot -m cot -m dellma
+dellma report runs/agriculture-2021 --markdown
 ```
 
-* Query GPT-4 for DeLLMa-{Pairs, Top1}. Here, `[SIZE]` denotes the **per action sample size**. We use 64 for our best performing agent and ablate from 4 to 64 in our ablation studies. `[PCT]` denotes the proportions shared between minibatches. For `farmer`, we use 0.25 and for `trader` we use 0.5. In our ablation studies we study values from 0, 0.25, 0.5, 0.75.
+`run` generates the missing forecasting artifacts, asks the LLM, stores everything in
+`runs/<domain>/<llm>/<method>/` and prints the results. Running it again resumes: finished
+problems and logged calls are not asked again.
+
+| Command | What it does |
+|---|---|
+| `dellma run -d D -l L -m M [-m M2 ...]` | run (or resume) methods; `--dry-run` prints how many LLM calls are needed |
+| `dellma run ... --set method.sampling.samples_per_action=16` | override any config value; the run is named `dellma+sampling.samples_per_action=16` |
+| `dellma run ... --sizes 2,3` / `--limit 56` | only some problems; samples stay the same as in the full run, so runs can be extended |
+| `dellma run ... --artifacts-from gpt-4-1106-preview` | use another LLM's report summary and state forecast |
+| `dellma evaluate RUN [--set method.aggregations.pairs.alpha=1e-3]` | score again without LLM calls, e.g. other Bradley–Terry settings |
+| `dellma report RUN_OR_FOLDER ... [--markdown]` | results table (from saved metrics when up to date) |
+| `dellma forecast -d D -l L` | steps 1–2 only: report summary and state forecast |
+| `dellma import-legacy results_qwen -d agriculture-2021 -l qwen3.7-flash` | import result folders of the original code |
+
+## Configuration
+
+An experiment is a domain, an LLM and a method — presets in `configs/` — plus a seed:
+
+- `configs/domains/` — products, budget, prompts' goal and system message, state variables,
+  context source (`usda_report` | `price_history`) and ground truth
+  (`next_season_revenue` | `holding_return`). A new domain is a new YAML file; a new kind of data
+  is a small class in `context.py` / `ground_truth.py`.
+- `configs/llms/` — model id, provider pinning, reasoning, `structured_output`
+  (`json_schema`, or `json_object` for providers without JSON-schema support).
+- `configs/methods/` — `zero-shot`, `self-consistency`, `cot`, `dellma` (Pairs + Top1),
+  `dellma-naive`, and the authors' Stocks settings `dellma-stocks`, `dellma-naive-stocks`.
+
+The resolved config is saved as `runs/.../config.yaml`; a run directory refuses to resume with a
+different config.
+
+## Structured output
+
+Answers are Pydantic models (`answers.py`). `llm.LLM.ask(call_id, prompt, AnswerType)` sends the
+type to `client.chat.completions.parse()`, which turns it into a strict JSON schema, and returns an
+instance of the type. The decision field is a `Literal` of the action labels, so the model cannot
+name an action that does not exist. Answers whose keys the model chooses (the state forecast, the
+first CoT steps) are asked in JSON mode and validated locally. Invalid answers are asked again;
+transport errors are retried by the SDK.
+
+## Run directory
 
 ```
-python main.py --agent_name [AGENT] --dellma_mode rank-minibatch --sample_size [SIZE] --overlap_pct [PCT] --results_path PATH/TO/RESULT
+runs/<domain>/<llm>/<run>/
+  config.yaml          resolved experiment config
+  problems/<id>.json   samples, minibatches and LLM answers of each finished problem
+  transcript.jsonl     every LLM call with prompt, answer, tokens and cost (also the resume cache)
+  metrics.json         latest evaluation
+artifacts/<domain>/<llm>/report_summary.json, state_beliefs.json
 ```
 
-* Evaluate DeLLMa agents. `[DeLLMa]` can be chosen from `{rank, rank-minibatch}`. `[ALPHA]` controls the regularization strength when optimizing the Bradley-Terry Model with the ILSR algorithm, `[SOFTMAX]` governs how we normalize the utility function after the ILSR procedure. Choices from `full` (apply softmax to the complete utility vector) and `action` (first group all state-action pairs by action, then softmax). `[TEMP]` temperature scaling for the softmax.
+## Differences from the original code
 
+- Structured output instead of JSON mode with a `<json>` suffix; answers are no longer lower-cased
+  (existing artifacts were, so prompts built from them are unchanged).
+- Self-consistency uses temperature 0.5 as in the paper (the code used 0.7). Majority-vote ties go
+  to the answer given first, not to an arbitrary one.
+- A problem whose LLM calls keep failing is left unfinished and retried by the next `run`, instead
+  of being scored with an empty ranking. Imported legacy runs keep the old behaviour.
+- Sample ids are stored, not re-parsed from prompts; this fixes the original evaluator for
+  overlaps where `int(m·(1−q)) ≠ m − int(m·q)`. An action without samples is never chosen (the
+  original returned a wrong index in that case).
+- Rankings with duplicates or missing pairs are read as the authors did
+  (`ranking_repair: legacy`); `dedupe` is an alternative. Reports show how many rankings were
+  invalid.
+- Reports count *ties*: decisions where another action has the same utility. With the authors'
+  Stocks settings (`softmax: action`) every action's expected utility is 1 / samples per action,
+  so almost every Stocks decision is a tie decided by floating-point noise (and the first action,
+  AMD, was the best stock in every problem it appears in). The `*-stocks` presets reproduce that
+  scoring only for comparability.
+
+## Tests
+
+```bash
+.venv/bin/pytest -m "not legacy"   # fast suite
+.venv/bin/pytest -m legacy         # regression against the gitignored results*/ folders (~3 min)
 ```
-python evaluate_dellma.py    \
-    --agent_name [AGENT]     \
-    --pref_enum_mode [DeLLMa]  \
-    --sample_size [SIZE]     \
-    --overlap_pct [PCT]      \
-    --alpha [ALPHA]          \
-    --softmax_mode [SOFTMAX] \
-    --temperature [TEMP]     \
-    --results_path PATH/TO/RESULT
-```
+
+- `test_prompts.py` — prompts equal golden files rendered by the original code (agriculture and
+  stocks; zero-shot, CoT, Pairs, Naive, uneven overlaps, forecasting prompts).
+- `test_legacy_prompts.py` — every prompt of the `results_qwen` and `results_mistral` runs.
+- `test_legacy_metrics.py` — imported legacy runs (qwen, mistral, all authors' runs) get the same
+  utilities as the original `evaluate_dellma.py` and the same decision on every problem that is
+  not a tie.

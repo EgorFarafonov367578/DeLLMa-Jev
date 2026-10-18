@@ -1,0 +1,10 @@
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Prompt templates reproduce the paper's prompts byte for byte, trailing spaces included.
+[src/dellma/prompts/*.j2]
+trim_trailing_whitespace = false

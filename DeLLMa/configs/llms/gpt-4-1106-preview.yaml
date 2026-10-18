@@ -1,0 +1,3 @@
+# The paper's default model; the authors' results in results/ were produced with it.
+name: gpt-4-1106-preview
+model: openai/gpt-4-1106-preview

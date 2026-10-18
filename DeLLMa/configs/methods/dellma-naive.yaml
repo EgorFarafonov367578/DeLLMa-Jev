@@ -1,0 +1,8 @@
+# DeLLMa-Naive: 50 state-action pairs in one batch, no variance reduction.
+kind: dellma
+temperature: 0.0
+sampling:
+  kind: uniform_actions
+  total_samples: 50
+aggregations:
+  pairs: {comparisons: rank2pairs, alpha: 1.0e-3}

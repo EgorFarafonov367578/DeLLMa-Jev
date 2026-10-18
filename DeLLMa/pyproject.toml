@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dellma"
+version = "0.2.0"
+description = "DeLLMa: decision making under uncertainty with large language models (ICLR 2025)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "choix>=0.3.5",
+    "jinja2>=3.1",
+    "numpy>=1.26",
+    "openai>=3.0",
+    "pandas>=2.2",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.6",
+    "pyyaml>=6.0",
+    "rich>=13.0",
+    "scipy>=1.12",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+dellma = "dellma.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dellma = ["prompts/*.j2"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["dellma.problem.ProblemSelection", "dellma.legacy.Presets"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["legacy: needs the gitignored legacy result folders (results*/)"]
+filterwarnings = ["ignore:\\s*Pyarrow will become a required dependency:DeprecationWarning"]

@@ -1,0 +1,4 @@
+# Baseline: majority vote of K sampled answers (paper: K = 5, temperature 0.5).
+kind: direct
+samples: 5
+temperature: 0.5

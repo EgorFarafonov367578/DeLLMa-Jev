@@ -1,0 +1,9 @@
+Below is an agriculture report published by the USDA. It gives an overview of the fruit and nut market in the United States, with an additional focus on information pertaining to {{ products | map(attribute="id") | join(", ") }}.
+
+Market Overview: {{ summary.summary }}
+{% for product in products %}
+
+- {{ product.id }}:
+    - Product Summary: {{ summary.products[product.id] }}
+    - California Price and Yield Statistics: the average {{ product.id }} yield is {{ statistics[product.id].yield_per_acre }} and the average price per unit is {{ statistics[product.id].price_per_unit }}.
+{%- endfor %}

@@ -1,0 +1,256 @@
+Below are the stocks I am considering: AMD, DIS, GME, GOOGL, META, NVDA, SPY. I would like to know which stock I should buy based on the information of their historical prices in the last 24 months.
+I can only buy one stock and I have a budget of 10000 dollars. I would like to maximize my profit. Today is 2023-12-01. I'm buying stocks today and will sell them at the end of the month (2023-12-29).
+
+Below are the information about stock AMD (i.e. Advanced Micro Devices). Units are in dollars per share.
+    Current Price: 119.88.
+    Historical Prices:
+	2021-12: 143.49
+	2022-01: 126.84
+	2022-02: 119.63
+	2022-03: 112.68
+	2022-04: 95.80
+	2022-05: 94.27
+	2022-06: 90.85
+	2022-07: 82.90
+	2022-08: 96.37
+	2022-09: 74.99
+	2022-10: 60.32
+	2022-11: 69.61
+	2022-12: 68.09
+	2023-01: 70.27
+	2023-02: 82.07
+	2023-03: 90.47
+	2023-04: 90.81
+	2023-05: 102.22
+	2023-06: 117.79
+	2023-07: 113.69
+	2023-08: 108.82
+	2023-09: 103.11
+	2023-10: 102.56
+	2023-11: 117.59
+
+Below are the information about stock DIS (i.e. The Walt Disney Company). Units are in dollars per share.
+    Current Price: 92.74.
+    Historical Prices:
+	2021-12: 150.90
+	2022-01: 148.70
+	2022-02: 147.93
+	2022-03: 138.19
+	2022-04: 126.69
+	2022-05: 107.49
+	2022-06: 99.54
+	2022-07: 98.62
+	2022-08: 114.58
+	2022-09: 106.75
+	2022-10: 99.64
+	2022-11: 96.48
+	2022-12: 90.83
+	2023-01: 100.47
+	2023-02: 106.66
+	2023-03: 96.30
+	2023-04: 99.66
+	2023-05: 94.40
+	2023-06: 90.62
+	2023-07: 87.75
+	2023-08: 86.27
+	2023-09: 82.07
+	2023-10: 82.62
+	2023-11: 90.37
+
+Below are the information about stock GME (i.e. GameStop Corp). Units are in dollars per share.
+    Current Price: 14.52.
+    Historical Prices:
+	2021-12: 39.48
+	2022-01: 29.49
+	2022-02: 29.20
+	2022-03: 29.93
+	2022-04: 36.32
+	2022-05: 26.57
+	2022-06: 32.74
+	2022-07: 34.21
+	2022-08: 36.60
+	2022-09: 26.81
+	2022-10: 25.85
+	2022-11: 26.21
+	2022-12: 21.54
+	2023-01: 19.60
+	2023-02: 20.84
+	2023-03: 19.42
+	2023-04: 21.27
+	2023-05: 21.65
+	2023-06: 24.38
+	2023-07: 23.04
+	2023-08: 19.12
+	2023-09: 17.66
+	2023-10: 14.33
+	2023-11: 13.15
+
+Below are the information about stock GOOGL (i.e. Alphabet, i.e. Google). Units are in dollars per share.
+    Current Price: 131.86.
+    Historical Prices:
+	2021-12: 145.15
+	2022-01: 135.96
+	2022-02: 136.71
+	2022-03: 134.98
+	2022-04: 128.07
+	2022-05: 113.19
+	2022-06: 112.43
+	2022-07: 112.65
+	2022-08: 116.26
+	2022-09: 103.33
+	2022-10: 98.88
+	2022-11: 93.91
+	2022-12: 92.32
+	2023-01: 93.04
+	2023-02: 96.42
+	2023-03: 98.06
+	2023-04: 105.71
+	2023-05: 116.12
+	2023-06: 122.53
+	2023-07: 123.05
+	2023-08: 130.55
+	2023-09: 134.30
+	2023-10: 134.18
+	2023-11: 133.38
+
+Below are the information about stock META (i.e. Meta Platforms, i.e. Facebook). Units are in dollars per share.
+    Current Price: 325.48.
+    Historical Prices:
+	2021-12: 330.85
+	2022-01: 319.41
+	2022-02: 228.44
+	2022-03: 207.26
+	2022-04: 208.24
+	2022-05: 197.74
+	2022-06: 173.50
+	2022-07: 167.36
+	2022-08: 168.56
+	2022-09: 149.96
+	2022-10: 127.92
+	2022-11: 106.40
+	2022-12: 117.96
+	2023-01: 137.25
+	2023-02: 176.48
+	2023-03: 193.94
+	2023-04: 217.20
+	2023-05: 243.36
+	2023-06: 277.06
+	2023-07: 303.14
+	2023-08: 299.86
+	2023-09: 301.12
+	2023-10: 310.87
+	2023-11: 328.49
+
+Below are the information about stock NVDA (i.e. NVIDIA). Units are in dollars per share.
+    Current Price: 465.25.
+    Historical Prices:
+	2021-12: 299.31
+	2022-01: 257.70
+	2022-02: 246.29
+	2022-03: 248.52
+	2022-04: 219.61
+	2022-05: 177.91
+	2022-06: 170.16
+	2022-07: 163.30
+	2022-08: 177.62
+	2022-09: 131.74
+	2022-10: 124.70
+	2022-11: 153.14
+	2022-12: 162.12
+	2023-01: 172.73
+	2023-02: 220.43
+	2023-03: 251.07
+	2023-04: 271.49
+	2023-05: 310.57
+	2023-06: 409.22
+	2023-07: 447.63
+	2023-08: 452.54
+	2023-09: 443.24
+	2023-10: 436.35
+	2023-11: 475.31
+
+Below are the information about stock SPY (i.e. S&P 500). Units are in dollars per share.
+    Current Price: 455.77.
+    Historical Prices:
+	2021-12: 466.41
+	2022-01: 455.85
+	2022-02: 442.54
+	2022-03: 438.15
+	2022-04: 437.82
+	2022-05: 403.34
+	2022-06: 389.17
+	2022-07: 389.97
+	2022-08: 415.12
+	2022-09: 384.23
+	2022-10: 371.56
+	2022-11: 391.12
+	2022-12: 390.38
+	2023-01: 394.70
+	2023-02: 407.07
+	2023-03: 396.02
+	2023-04: 410.92
+	2023-05: 413.88
+	2023-06: 433.68
+	2023-07: 449.45
+	2023-08: 444.92
+	2023-09: 439.93
+	2023-10: 425.66
+	2023-11: 445.25
+
+
+
+I would like to adopt a decision making under uncertainty framework to make my decision. The goal of you, the decision maker, is to choose an optimal action, while accounting for uncertainty in the unknown state. The first step of this procedure is for you to produce a belief distribution over the future state. The state is a vector of 40 elements, each of which is a random variable. The state variables are enumerated below:
+- economic health: the overall health of the economy significantly impacts stock prices. Indicators such as GDP growth, unemployment rates, inflation, and interest rates can affect investor sentiment and thus stock prices. For instance, high inflation or rising interest rates often lead to a decrease in stock prices
+- market sentiment and investor psychology: The collective mood and expectations of investors can greatly influence stock prices. This can include reactions to news, trends, and other market movements. Investor psychology often drives market trends and bubbles, and can lead to overvaluation or undervaluation of stocks
+- political events and government policies: Political stability, government policies, and regulatory changes can have a significant impact on stock prices. For example, new regulations in a sector can increase costs for companies, affecting their profits and stock prices. Conversely, deregulation or favorable policies can lead to stock market rallies
+- natural disasters and other 'black swan' events: Natural disasters, pandemics, and other unexpected events can have a significant impact on stock prices. For example, the COVID-19 pandemic caused a sharp drop in stock prices in early 2020, as investors reacted to the uncertainty and economic disruption caused by the virus
+- geopolitical issues: Events such as wars, international conflicts, or major political changes in one country can have ripple effects across the global economy. These events can affect investor confidence and risk tolerance, leading to fluctuations in stock markets around the world
+- company growth of advanced micro devices (amd): A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+- company product launches of advanced micro devices (amd): New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+- financial health of advanced micro devices (amd): A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+- merges and major acquisitions related to advanced micro devices (amd): Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+- regulatory changes and legal issues happened to advanced micro devices (amd): Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+- company growth of the walt disney company (dis): A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+- company product launches of the walt disney company (dis): New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+- financial health of the walt disney company (dis): A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+- merges and major acquisitions related to the walt disney company (dis): Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+- regulatory changes and legal issues happened to the walt disney company (dis): Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+- company growth of gamestop corp (gme): A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+- company product launches of gamestop corp (gme): New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+- financial health of gamestop corp (gme): A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+- merges and major acquisitions related to gamestop corp (gme): Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+- regulatory changes and legal issues happened to gamestop corp (gme): Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+- company growth of alphabet, i.e. google (googl): A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+- company product launches of alphabet, i.e. google (googl): New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+- financial health of alphabet, i.e. google (googl): A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+- merges and major acquisitions related to alphabet, i.e. google (googl): Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+- regulatory changes and legal issues happened to alphabet, i.e. google (googl): Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+- company growth of meta platforms, i.e. facebook (meta): A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+- company product launches of meta platforms, i.e. facebook (meta): New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+- financial health of meta platforms, i.e. facebook (meta): A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+- merges and major acquisitions related to meta platforms, i.e. facebook (meta): Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+- regulatory changes and legal issues happened to meta platforms, i.e. facebook (meta): Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+- company growth of nvidia (nvda): A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+- company product launches of nvidia (nvda): New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+- financial health of nvidia (nvda): A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+- merges and major acquisitions related to nvidia (nvda): Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+- regulatory changes and legal issues happened to nvidia (nvda): Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+- company growth of s&p 500 (spy): A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+- company product launches of s&p 500 (spy): New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+- financial health of s&p 500 (spy): A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+- merges and major acquisitions related to s&p 500 (spy): Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+- regulatory changes and legal issues happened to s&p 500 (spy): Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+You should format your response as a JSON object with 40 keys, wherein each key should be a state variable from the list above. 
+
+Each key should map to a JSON object with 3 keys, each of which is a string that describes the value of the state variable. Together, these keys should enumerate the top 3 most likely values of the state variable. Each key should map to your belief verbalized in natural language. If the state variable is continuous (e.g. changes to a quantity), you should discretize it into 3 bins.
+
+You should strictly choose your belief from the following list: 'very likely', 'likely', 'somewhat likely', 'somewhat unlikely', 'unlikely', 'very unlikely'.
+For example, if one of the state variable is 'climate condition', and the top 3 most likely values are 'drought', 'heavy precipitation', and 'snowstorm', then your response should be formatted as follows:
+{
+    "climate condition": {
+        "drought": "somewhat likely",
+        "heavy precipitation": "very likely",
+        "snowstorm": "unlikely"
+    },
+    ...
+}

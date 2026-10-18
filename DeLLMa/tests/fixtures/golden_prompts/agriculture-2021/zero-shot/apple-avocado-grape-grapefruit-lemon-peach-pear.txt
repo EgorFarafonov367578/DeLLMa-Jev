@@ -1,0 +1,43 @@
+Below is an agriculture report published by the USDA. It gives an overview of the fruit and nut market in the United States, with an additional focus on information pertaining to apple, avocado, grape, grapefruit, lemon, peach, pear.
+
+Market Overview: the 2021/22 agricultural outlook presents a mixed landscape for noncitrus fruits, citrus, and tree nuts, characterized by significant weather-related production uncertainties and generally strong grower prices. noncitrus fruit production is forecast to rise overall, with increases in apples, grapes, peaches, cranberries, and cherries, while pear production is expected to decline slightly. however, the northwest heat dome and ongoing california drought have introduced uncertainty regarding yield quality and quantity, particularly for tree fruits. citrus production hit a three-year low due to greening disease, extreme cold in texas, and drought in california, leading to higher prices despite lower volumes. tree nut supplies are forecast down from record highs, with almonds and walnuts facing declines due to frost and drought, likely supporting higher grower prices. consumer demand remains robust, driven by health trends and pandemic-era consumption habits, though supply chain disruptions and trade tariffs (particularly with china) impact export markets. for farmers, the key takeaway is that while some crops see increased production, weather volatility and input costs (water, labor) are critical risks, and price strength is currently supported by constrained supplies in several major commodities.
+
+- apple:
+    - Product Summary: u.s. apple production for the 2021/22 season is forecast at 10,525 million pounds, an increase of 3% from the previous year but down 5% from 2019/20 levels. washington state, the largest producer, is forecast to have a 7% increase in production to 7,400 million pounds, though growers are monitoring for heat damage from the june/july heat dome which could reduce yields or quality. other states like pennsylvania and virginia show increases, while michigan and new york face declines due to frost and poor pollination. prices are expected to remain strong due to reduced fresh-market holdings in june 2021, but downward pressure may occur if the large washington crop materializes and exports remain sluggish due to high tariffs in india and china. processing prices may also face pressure if heat-damaged fruit shifts to the processing market.
+    - California Price and Yield Statistics: the average apple yield is 19,000 LB / ACRE and the average price per unit is 0.244 $ / LB.
+- avocado:
+    - Product Summary: u.s. avocado production has declined by 9% between the 2008–10 and 2018–20 periods, attributed to wildfires and mandatory water reductions encouraging some growers to abandon orchards. despite domestic production declines, per capita availability has increased by 88%, keeping prices adequate for u.s. growers. the market is heavily influenced by imports, which now account for 90% of availability. mexico is the dominant supplier, with exports increasing 260% over the last decade, primarily from michoacán. peru has emerged as a new competitor, supplying avocados during the summer months when mexican shipments are lighter. california growers must balance harvest timing to avoid price pressure from these import surges.
+    - California Price and Yield Statistics: the average avocado yield is 2.87 TONS / ACRE and the average price per unit is 2,430 $ / TON.
+- grape:
+    - Product Summary: the 2021 u.s. grape harvest in california and washington is forecast to be 6.47 million tons, up 9% from 2020, despite drought and heat conditions. california table-type grape production is expected to rise 8% to 1.2 million tons. shipments from the coachella valley were down 17% due to heat, but central california shipments were up 9%. california table grape prices were up every month compared to the previous year. imports from mexico were down 2% from may through august, but total domestic and imported shipments were 6% higher than last year. the industry faces competition from imports, particularly from peru and mexico, which are extending their seasons and overlapping with u.s. production periods.
+    - California Price and Yield Statistics: the average grape yield is 6.92 TONS / ACRE and the average price per unit is 908 $ / TON.
+- grapefruit:
+    - Product Summary: u.s. grapefruit production for the 2020/21 season was significantly impacted, with texas reaching a 28-year low due to winter storm uri, which destroyed half the predicted crop. florida led production with 174,000 tons, though bearing acreage decreased by 16% due to citrus greening disease. california production fell 17% due to prolonged drought. total domestic availability dropped 17% to 1.41 pounds per capita. consequently, average grower prices rose sharply, with the on-tree equivalent price increasing from $17.96 in 2019/20 to $25.19 in 2020/21. imports of fresh grapefruit increased by 31% to fill the supply gap, while exports decreased by 17%.
+    - California Price and Yield Statistics: the average grapefruit yield is 457 BOXES / ACRE and the average price per unit is 24.33 $ / BOX, ON TREE EQUIV.
+- lemon:
+    - Product Summary: the u.s. lemon crop in 2020/21 was the smallest in five years at 884,000 tons, with arizona experiencing a 50% volume decline in fresh market lemons due to heat damage and aging groves. california saw a 2% decline. fresh lemon imports surged by 22% (66 million pounds), primarily from argentina, mexico, and chile, offsetting lower domestic production. despite increased imports, u.s. grower prices increased by 7%, rising from $27.76 in 2019/20 to $29.86 in 2020/21. exports lagged 16% behind 2019/20 levels, reaching a 30-year low, indicating strong domestic demand absorbing the available supply.
+    - California Price and Yield Statistics: the average lemon yield is 428 BOXES / ACRE and the average price per unit is 23.3 $ / BOX, ON TREE EQUIV.
+- peach:
+    - Product Summary: total u.s. peach production in 2021 is forecast to be up 13% from the previous year, marking the largest crop since 2017. california freestone peach production is forecast to increase 23% to 270,000 tons despite drought and heat, with harvest ending in mid-october. south carolina and georgia are also forecast to see increases of 10% and 8%, respectively. conversely, clingstone peach production for processing in california is down 3-9% depending on the source. the base price agreement for cling peaches was ratified at $518 per ton, up 4% from the previous year, reflecting tighter processing supplies.
+    - California Price and Yield Statistics: the average peach yield is 13.7 TONS / ACRE and the average price per unit is 763 $ / TON.
+- pear:
+    - Product Summary: the 2021/22 u.s. pear harvest is forecast at 670,000 tons, down less than 1% from the previous season but lower than the 2017–19 average. washington, the largest producer, is expected to see a 19% decrease in production. in contrast, oregon and california are forecast to increase production by 10% and 39%, respectively, overcoming earlier issues like drought and stinkbug damage. the northwest heat wave may negatively impact final yields, but traditional pear tree architecture may offer some protection against heat damage compared to modern apple orchards. no specific price forecasts are detailed for pears in this report, but the shift in production geography suggests regional market dynamics are shifting.
+    - California Price and Yield Statistics: the average pear yield is 15.6 TONS / ACRE and the average price per unit is 565 $ / TON.
+
+I'm a farmer in California planning what fruit to plant next year. I would like to maximize my profit with '10' acres of land.
+
+Below are the actions I can take:
+Action 1. apple: 10 acres
+Action 2. avocado: 10 acres
+Action 3. grape: 10 acres
+Action 4. grapefruit: 10 acres
+Action 5. lemon: 10 acres
+Action 6. peach: 10 acres
+Action 7. pear: 10 acres
+
+
+
+I would like to know which action I should take based on the information provided above.
+You should format your response as a JSON object. The JSON object should contain the following keys:
+- decision: a string that describes the action you recommend the farmer to take. The output format should be the same as the format of the actions listed above, e.g. Action 1. apple: 10 acres
+- explanation: a string that describes, in detail, the reasoning behind your decision. You should include information on the expected yield and price of each fruit, as well as factors that affect them.

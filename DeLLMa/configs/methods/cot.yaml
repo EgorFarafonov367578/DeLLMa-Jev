@@ -1,0 +1,3 @@
+# Baseline: unknown factors -> their likelihoods -> decision.
+kind: cot
+temperature: 0.5

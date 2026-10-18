@@ -1,0 +1,4 @@
+name: deepseek-v4-flash
+model: deepseek/deepseek-v4-flash
+# routerai bills some providers far above the listed price; pin the cheap one
+provider: Baidu

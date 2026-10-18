@@ -1,0 +1,126 @@
+"""Runs an experiment: plan every problem, ask the LLM about the unfinished ones, store records."""
+
+import asyncio
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from openai import APIError
+
+from dellma.beliefs import StateBeliefs
+from dellma.config import ExperimentConfig
+from dellma.domain import Domain
+from dellma.forecasting import Forecaster
+from dellma.llm import AnswerSource, InvalidAnswerError, LLMFactory
+from dellma.methods import build_method
+from dellma.problem import DecisionProblem, ProblemSelection
+from dellma.prompting import PromptBuilder
+from dellma.storage import RunDirectory
+from dellma.workspace import Workspace
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class RunPreview:
+    pending: list[DecisionProblem]
+    finished: int
+    llm_calls: int
+    missing_artifacts: list[Path]
+
+
+@dataclass(frozen=True)
+class RunResult:
+    elicited: int
+    failed: list[str]
+
+
+class ExperimentRunner:
+    def __init__(
+        self,
+        workspace: Workspace,
+        config: ExperimentConfig,
+        run: RunDirectory,
+        selection: ProblemSelection = ProblemSelection(),
+    ):
+        self._workspace = workspace
+        self._config = config
+        self._run = run
+        self._selection = selection
+        self._domain = Domain(config.domain)
+        self._method = build_method(config.method)
+
+    @property
+    def config(self) -> ExperimentConfig:
+        return self._config
+
+    @property
+    def run_directory(self) -> RunDirectory:
+        return self._run
+
+    def preview(self) -> RunPreview:
+        selected = self._selection.apply(self._domain.problems())
+        pending = [problem for problem in selected if not self._run.has_record(problem.id)]
+        forecaster = self._forecaster(llms=None)
+        return RunPreview(
+            pending=pending,
+            finished=len(selected) - len(pending),
+            llm_calls=sum(self._method.planned_calls(problem) for problem in pending),
+            missing_artifacts=forecaster.missing(with_beliefs=self._method.needs_beliefs),
+        )
+
+    async def run(
+        self, llms: LLMFactory, on_problem_done: Callable[[], None] = lambda: None
+    ) -> RunResult:
+        self._run.bind(self._config)
+        pending = self.preview().pending
+        if not pending:
+            return RunResult(elicited=0, failed=[])
+        forecast = await self._forecaster(llms).forecast(with_beliefs=self._method.needs_beliefs)
+        prompts = PromptBuilder(self._domain, forecast.context, forecast.beliefs)
+        plans = self._plan_all_problems(forecast.beliefs)
+        llm = llms(self._run.transcript())
+        succeeded = await asyncio.gather(
+            *(
+                self._elicit(problem, plans[problem.id], llm, prompts, on_problem_done)
+                for problem in pending
+            )
+        )
+        failed = [problem.id for problem, ok in zip(pending, succeeded, strict=True) if not ok]
+        return RunResult(elicited=len(pending) - len(failed), failed=failed)
+
+    def _forecaster(self, llms: LLMFactory | None) -> Forecaster:
+        """Artifacts borrowed from another LLM are only read, never generated."""
+        config = self._config
+        own_llms = None if config.artifacts_from else llms
+        return Forecaster(self._workspace, config.domain, config.artifacts_llm, own_llms)
+
+    def _plan_all_problems(self, beliefs: StateBeliefs | None) -> dict[str, Any]:
+        """Plans every problem of the domain in canonical order, whatever the selection, so that
+        a problem always gets the same samples (and the authors' code gets reproduced)."""
+        rng = np.random.RandomState(self._config.seed)
+        return {
+            problem.id: self._method.plan(problem, beliefs, rng)
+            for problem in self._domain.problems()
+        }
+
+    async def _elicit(
+        self,
+        problem: DecisionProblem,
+        plan: Any,
+        llm: AnswerSource,
+        prompts: PromptBuilder,
+        on_done: Callable[[], None],
+    ) -> bool:
+        try:
+            record = await self._method.elicit(problem, plan, llm, prompts)
+        except (InvalidAnswerError, APIError) as error:
+            logger.error("%s left unfinished: %s", problem.id, error)
+            return False
+        finally:
+            on_done()
+        self._run.save_record(problem.id, record)
+        return True

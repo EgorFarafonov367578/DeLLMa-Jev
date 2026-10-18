@@ -1,0 +1,156 @@
+"""Steps 1-2 of DeLLMa, done once per (domain, LLM) and stored in artifacts/<domain>/<llm>/:
+the LLM's summary of the report (agriculture context) and its forecast of the state variables.
+"""
+
+from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from dellma.answers import report_summary_answer, state_beliefs_answer
+from dellma.beliefs import StateBeliefs
+from dellma.context import ContextSource, ReportSummary, UsdaReportConfig, build_context_source
+from dellma.domain import Domain, DomainConfig
+from dellma.llm import AnswerSource, InvalidAnswerError, LLMFactory, Prompt
+from dellma.prompting import PromptBuilder, report_summary_prompt
+from dellma.transcript import Transcript
+from dellma.workspace import Workspace
+
+FORECAST_TEMPERATURES = (0.0, 0.3)
+"""A malformed greedy forecast is asked again with a little noise, as in the authors' setup."""
+
+
+class MissingArtifactError(FileNotFoundError):
+    pass
+
+
+@dataclass(frozen=True)
+class Forecast:
+    context: ContextSource
+    beliefs: StateBeliefs | None
+
+
+class ArtifactStore:
+    def __init__(self, directory: Path):
+        self.directory = directory
+
+    @classmethod
+    def of(cls, workspace: Workspace, domain: str, llm: str) -> "ArtifactStore":
+        return cls(workspace.artifacts_dir(domain, llm))
+
+    @property
+    def summary_path(self) -> Path:
+        return self.directory / "report_summary.json"
+
+    @property
+    def beliefs_path(self) -> Path:
+        return self.directory / "state_beliefs.json"
+
+    def transcript(self) -> Transcript:
+        return Transcript(self.directory / "transcript.jsonl")
+
+    def load_summary(self) -> ReportSummary | None:
+        return _load(self.summary_path, ReportSummary)
+
+    def load_beliefs(self) -> StateBeliefs | None:
+        return _load(self.beliefs_path, StateBeliefs)
+
+    def save(self, path: Path, artifact: BaseModel) -> None:
+        self.directory.mkdir(parents=True, exist_ok=True)
+        path.write_text(artifact.model_dump_json(indent=4))
+
+
+class Forecaster:
+    """Loads the artifacts of `llm` and asks it only for the missing ones. Without `llms`
+    nothing is generated (e.g. when an experiment borrows the forecast of another LLM)."""
+
+    def __init__(
+        self,
+        workspace: Workspace,
+        domain: DomainConfig,
+        llm: str,
+        llms: LLMFactory | None = None,
+    ):
+        self._workspace = workspace
+        self._domain = Domain(domain)
+        self._llm_name = llm
+        self._store = ArtifactStore.of(workspace, domain.name, llm)
+        self._llms = llms
+        self._llm: AnswerSource | None = None
+
+    def missing(self, *, with_beliefs: bool) -> list[Path]:
+        needed = [self._store.summary_path] if self._needs_summary else []
+        needed += [self._store.beliefs_path] if with_beliefs else []
+        return [path for path in needed if not path.exists()]
+
+    async def forecast(self, *, with_beliefs: bool) -> Forecast:
+        context = await self._context()
+        beliefs = None
+        if with_beliefs:
+            beliefs = self._store.load_beliefs() or await self._generate_beliefs(context)
+        return Forecast(context, beliefs)
+
+    @property
+    def _needs_summary(self) -> bool:
+        return isinstance(self._domain.config.context, UsdaReportConfig)
+
+    async def _context(self) -> ContextSource:
+        summary = None
+        if self._needs_summary:
+            summary = self._store.load_summary() or await self._generate_summary()
+        domain = self._domain.config
+        return build_context_source(
+            domain.context, self._workspace, budget=domain.budget, unit=domain.unit, summary=summary
+        )
+
+    async def _generate_summary(self) -> ReportSummary:
+        report = self._workspace.resolve(self._domain.config.context.report).read_text()
+        answer = await self._require_llm().ask(
+            "report-summary",
+            report_summary_prompt(self._domain, report),
+            report_summary_answer(self._domain.products),
+            temperature=0.0,
+        )
+        fields = answer.model_dump(by_alias=True)
+        summary = ReportSummary(
+            summary=fields.pop("summary"), factors=fields.pop("factors"), products=fields
+        )
+        self._store.save(self._store.summary_path, summary)
+        return summary
+
+    async def _generate_beliefs(self, context: ContextSource) -> StateBeliefs:
+        prompt = PromptBuilder(self._domain, context).belief_elicitation()
+        variables = list(self._domain.full_problem().state_variables)
+        answer_type = state_beliefs_answer(variables, self._domain.config.values_per_state_variable)
+        answer = await self._ask_with_rising_temperature(prompt, answer_type)
+        beliefs = StateBeliefs(answer.model_dump(by_alias=True))
+        self._store.save(self._store.beliefs_path, beliefs)
+        return beliefs
+
+    async def _ask_with_rising_temperature(
+        self, prompt: Prompt, answer_type: type[BaseModel]
+    ) -> BaseModel:
+        llm = self._require_llm()
+        *first_temperatures, last_temperature = FORECAST_TEMPERATURES
+        for attempt, temperature in enumerate(first_temperatures):
+            with suppress(InvalidAnswerError):
+                return await llm.ask(
+                    f"state-beliefs-{attempt}", prompt, answer_type, temperature=temperature
+                )
+        call_id = f"state-beliefs-{len(first_temperatures)}"
+        return await llm.ask(call_id, prompt, answer_type, temperature=last_temperature)
+
+    def _require_llm(self) -> AnswerSource:
+        if self._llms is None:
+            raise MissingArtifactError(
+                f"Forecasting artifacts are missing in {self._store.directory}. They are only "
+                f"generated by their own LLM: dellma forecast --llm {self._llm_name}"
+            )
+        if self._llm is None:
+            self._llm = self._llms(self._store.transcript())
+        return self._llm
+
+
+def _load[A: BaseModel](path: Path, artifact_type: type[A]) -> A | None:
+    return artifact_type.model_validate_json(path.read_text()) if path.exists() else None

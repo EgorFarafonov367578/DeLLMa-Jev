@@ -1,0 +1,4 @@
+# Baseline: one greedy answer to the decision question.
+kind: direct
+samples: 1
+temperature: 0.0

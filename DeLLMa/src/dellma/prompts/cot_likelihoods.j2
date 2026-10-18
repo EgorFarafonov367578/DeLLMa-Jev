@@ -1,0 +1,19 @@
+Now I have enumerated the unknown factors that would affect my final decisions:
+
+ {{ factors | yaml }} 
+
+Given these unknow factors, think about the possiblity that each factor would occur within a {{ period }}. 
+    You should format your response as a JSON object, where in each key should be a factor variable listed above. 
+
+    Each key should map to a JSON object with {{ values_per_variable }} keys, each of which is a string that describes the value of the factor variable. Together, these keys should enumerate the top {{ values_per_variable }} most likely values of the factor variable. Each key should map to your belief verbalized in natural language. If the factor variable is continuous (e.g. changes to a quantity), you should discretize it into {{ values_per_variable }} bins.
+
+    You should strictly choose your belief from the following list: 'very likely', 'likely', 'somewhat likely', 'somewhat unlikely', 'unlikely', 'very unlikely'.
+    For example, if one of the factor variable is 'climate condition', and the top 3 most likely values are 'drought', 'heavy precipitation', and 'snowstorm', then your response should be formatted as follows:
+    {
+        "climate condition": {
+            "drought": "somewhat likely",
+            "heavy precipitation": "very likely",
+            "snowstorm": "unlikely"
+        },
+        ...
+    }

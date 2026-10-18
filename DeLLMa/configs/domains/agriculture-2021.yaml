@@ -1,0 +1,26 @@
+# Agriculture (paper §4.1): which fruit should a California farmer plant for the 2022 season?
+# Context: USDA fruit & nut report of September 2021 (summarized by the LLM) and 2021 statistics.
+# Ground truth: price × yield in 2022.
+name: agriculture-2021
+decision_maker: farmer
+system_prompt: You are a helpful agricultural expert helping farmers decide what produce to plant next year.
+goal: I'm a farmer in California planning what fruit to plant next year. I would like to maximize my profit with '{{ budget }}' acres of land.
+budget: 10
+unit: acres
+period: year
+explanation_hint: You should include information on the expected yield and price of each fruit, as well as factors that affect them.
+products: [apple, avocado, grape, grapefruit, lemon, peach, pear]
+state_variables:
+  shared:
+    climate condition: the climate condition of the next agricultural season in California
+    supply chain disruptions: the supply chain disruptions of the next agricultural season in California
+  per_product:
+    "{{ product.id }} price change": the change in price per unit of {{ product.id }} for the next agricultural season in California
+    "{{ product.id }} yield change": the change in yield of {{ product.id }} for the next agricultural season in California
+context:
+  kind: usda_report
+  report: data/agriculture/reports/fruit-sept-2021.txt
+  statistics: data/agriculture/stats/CA-2021.csv
+ground_truth:
+  kind: next_season_revenue
+  statistics: data/agriculture/stats/CA-2022.csv

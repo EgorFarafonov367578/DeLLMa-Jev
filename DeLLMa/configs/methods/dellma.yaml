@@ -1,0 +1,12 @@
+# DeLLMa-Pairs and DeLLMa-Top1 (paper §4: 64 samples per action, minibatches of 32,
+# 25% overlap for Agriculture). Both variants are scored from the same LLM rankings.
+kind: dellma
+temperature: 0.0
+sampling:
+  kind: per_action
+  samples_per_action: 64
+  minibatch_size: 32
+  overlap: 0.25
+aggregations:
+  pairs: {comparisons: rank2pairs, alpha: 2.0e-3}
+  top1: {comparisons: one_vs_all, alpha: 1.0e-3}

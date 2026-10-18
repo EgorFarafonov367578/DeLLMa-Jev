@@ -1,0 +1,15 @@
+# DeLLMa-Pairs and DeLLMa-Top1 as the authors scored Stocks (results.sh): 50% overlap,
+# per-action softmax with temperature 0.1.
+# Caution: a softmax within each action sums to 1, so every action's expected utility is
+# 1 / samples_per_action and decisions are ties broken by floating-point noise (see "Ties").
+# Kept only to reproduce the authors' numbers.
+kind: dellma
+temperature: 0.0
+sampling:
+  kind: per_action
+  samples_per_action: 64
+  minibatch_size: 32
+  overlap: 0.5
+aggregations:
+  pairs: {comparisons: rank2pairs, alpha: 2.0e-8, softmax: action, temperature: 0.1}
+  top1: {comparisons: one_vs_all, alpha: 2.0e-8, softmax: action, temperature: 0.1}

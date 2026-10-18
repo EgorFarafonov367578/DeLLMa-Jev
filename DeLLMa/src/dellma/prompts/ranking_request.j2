@@ -1,0 +1,13 @@
+Below, I have sampled a set of state-action pairs, wherein states are sampled from the state belief distribution you provided and actions are sampled uniformly from the action space. I would like to construct a utility function from your comparisons of state-action pairs
+{%- for sample in samples %}
+
+
+- State-Action Pair {{ loop.index }}. State: {{ sample.state.items() | map("join", ": ") | join(", ") }}; {{ actions[sample.action].label }}
+{%- endfor %}
+
+
+
+You should format your response as a JSON object. The JSON object should contain the following keys:
+- decision: a string that describes the state-action pair you recommend the {{ decision_maker }} to take. The output format should be the same as the format of the state-action pairs listed above, e.g. State-Action Pair 5.
+- rank: a list of integers that ranks the state-action pairs in decreasing rank of preference. For example, if you think the first state-action pair is the most preferred, the second state-action pair is the second most preferred, and so on. For example, [1, 2, 3, 4, 5].
+- explanation: a string that describes, in detail, the reasoning behind your decision. {{ explanation_hint }}

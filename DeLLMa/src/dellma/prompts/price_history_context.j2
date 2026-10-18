@@ -1,0 +1,12 @@
+Below are the stocks I am considering: {{ products | map(attribute="id") | join(", ") }}. I would like to know which stock I should buy based on the information of their historical prices in the last {{ config.history_months }} months.
+I can only buy one stock and I have a budget of {{ budget }} {{ unit }}. I would like to maximize my profit. Today is {{ config.buy_date }}. I'm buying stocks today and will sell them at the end of the month ({{ config.sell_date }}).
+
+{% for stock in stocks %}
+Below are the information about stock {{ stock.id }} (i.e. {{ stock.name }}). Units are in dollars per share.
+    Current Price: {{ "%.2f" | format(stock.current_price) }}.
+    Historical Prices:
+{% for month, price in stock.monthly_prices %}
+	{{ month }}: {{ "%.2f" | format(price) }}
+{% endfor %}
+
+{% endfor %}

@@ -1,0 +1,42 @@
+# Stocks (paper §4.2): which stock to buy on 2023-12-01 and sell on 2023-12-29?
+# Context: monthly average prices of the previous 24 months. Ground truth: the realized return.
+name: stocks-2023-12
+decision_maker: trader
+system_prompt: You are a expert economist helping traders decide what stock to buy today.
+goal: I'm a trader planning my next move. I would like to maximize my profit with '{{ budget }}' dollars.
+budget: 10000
+unit: dollars
+period: month
+explanation_hint: You should include information on the expected price of each stock, as well as factors that affect them.
+products:
+  - {id: AMD, name: Advanced Micro Devices}
+  - {id: DIS, name: The Walt Disney Company}
+  - {id: GME, name: GameStop Corp}
+  - {id: GOOGL, name: "Alphabet, i.e. Google"}
+  - {id: META, name: "Meta Platforms, i.e. Facebook"}
+  - {id: NVDA, name: NVIDIA}
+  - {id: SPY, name: S&P 500}
+state_variables:
+  shared:
+    economic health: the overall health of the economy significantly impacts stock prices. Indicators such as GDP growth, unemployment rates, inflation, and interest rates can affect investor sentiment and thus stock prices. For instance, high inflation or rising interest rates often lead to a decrease in stock prices
+    market sentiment and investor psychology: The collective mood and expectations of investors can greatly influence stock prices. This can include reactions to news, trends, and other market movements. Investor psychology often drives market trends and bubbles, and can lead to overvaluation or undervaluation of stocks
+    political events and government policies: Political stability, government policies, and regulatory changes can have a significant impact on stock prices. For example, new regulations in a sector can increase costs for companies, affecting their profits and stock prices. Conversely, deregulation or favorable policies can lead to stock market rallies
+    natural disasters and other 'black swan' events: Natural disasters, pandemics, and other unexpected events can have a significant impact on stock prices. For example, the COVID-19 pandemic caused a sharp drop in stock prices in early 2020, as investors reacted to the uncertainty and economic disruption caused by the virus
+    geopolitical issues: Events such as wars, international conflicts, or major political changes in one country can have ripple effects across the global economy. These events can affect investor confidence and risk tolerance, leading to fluctuations in stock markets around the world
+  per_product:
+    "company growth of {{ product.name | lower }} ({{ product.id | lower }})": A company's growth prospects can have a significant impact on its stock price. For example, if a company is expected to grow rapidly in the future, its stock price might rise, while a company with stagnant growth might see its stock price decline.
+    "company product launches of {{ product.name | lower }} ({{ product.id | lower }})": New product launches can have a significant impact on a company's stock price. For example, if a company launches a new product that is expected to be successful, its stock price might rise, while a product that is seen as a failure can cause it to drop.
+    "financial health of {{ product.name | lower }} ({{ product.id | lower }})": A company's financial health, as revealed in its earnings reports, balance sheets, and future earnings guidance, can heavily influence its stock price. Positive news, like higher than expected profits or successful new product launches, can boost stock prices, while negative news like losses or declining sales can cause them to drop.
+    "merges and major acquisitions related to {{ product.name | lower }} ({{ product.id | lower }})": Announcements of mergers and acquisitions can have a substantial effect on stock prices. Typically, the stock of a company being acquired rises, while the acquiring company's stock might experience mixed reactions depending on the perceived benefits and costs of the acquisition.
+    "regulatory changes and legal issues happened to {{ product.name | lower }} ({{ product.id | lower }})": Changes in regulations or legal challenges specific to a company or its industry can affect its stock price. For example, new environmental regulations might impact energy companies, or antitrust investigations can target tech giants, affecting their stocks.
+context:
+  kind: price_history
+  prices_dir: &prices data/stocks
+  buy_date: &buy_date "2023-12-01"
+  sell_date: &sell_date "2023-12-29"
+  history_months: 24
+ground_truth:
+  kind: holding_return
+  prices_dir: *prices
+  buy_date: *buy_date
+  sell_date: *sell_date

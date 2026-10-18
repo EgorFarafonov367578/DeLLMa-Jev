@@ -1,0 +1,93 @@
+"""Whole experiments with a fake LLM: run, resume, evaluate."""
+
+import asyncio
+
+import numpy as np
+import pytest
+
+from dellma.config import ExperimentSpec
+from dellma.domain import Domain
+from dellma.evaluation import evaluate_run
+from dellma.forecasting import MissingArtifactError
+from dellma.llm import InvalidAnswerError
+from dellma.methods import build_method
+from dellma.methods.dellma import DeLLMaRecord
+from dellma.methods.direct import DirectRecord
+from dellma.problem import ProblemSelection
+from dellma.runner import ExperimentRunner
+from dellma.storage import RunDirectory
+
+from .conftest import FakeLLM, compose, load_forecast, plausible_answer
+
+
+def run_experiment(workspace, method, selection=ProblemSelection(), llm=None, artifacts_from=None):
+    spec = ExperimentSpec("agriculture-2021", "qwen3.7-flash", method, (), artifacts_from)
+    config = spec.compose(workspace)
+    run = RunDirectory.of(workspace, config, spec.run_name)
+    llm = llm or FakeLLM()
+    result = asyncio.run(ExperimentRunner(workspace, config, run, selection).run(llm.factory))
+    return run, result, llm
+
+
+def test_zero_shot_run_is_recorded_and_evaluated(scratch):
+    run, result, llm = run_experiment(scratch, "zero-shot", ProblemSelection(limit=3))
+    assert result.elicited == 3
+    assert llm.calls == [
+        "apple-avocado/answer-0",
+        "apple-grape/answer-0",
+        "apple-grapefruit/answer-0",
+    ]
+    records = run.load_records(DirectRecord)
+    assert records["apple-grape"].votes[0].decision == "Action 1. apple: 10 acres"
+    evaluation = evaluate_run(scratch, run)
+    assert (evaluation.finished_problems, evaluation.total_problems) == (3, 120)
+    assert [outcome.chosen for outcome in evaluation.variants[0].outcomes] == [0, 0, 0]
+
+
+def test_samples_do_not_depend_on_the_selected_problems(scratch, workspace):
+    run, _, _ = run_experiment(scratch, "dellma", ProblemSelection(sizes=frozenset({3}), limit=2))
+    config = compose(workspace, method="dellma")
+    beliefs = load_forecast(workspace, config).beliefs
+    method, rng = build_method(config.method), np.random.RandomState(config.seed)
+    plans = {p.id: method.plan(p, beliefs, rng) for p in Domain(config.domain).problems()}
+    records = run.load_records(DeLLMaRecord)
+    assert list(records) == ["apple-avocado-grape", "apple-avocado-grapefruit"]
+    for problem_id, record in records.items():
+        assert record.plan == plans[problem_id]
+
+
+def test_a_rerun_asks_only_about_unfinished_problems(scratch):
+    def failing_for_grape(call_id, prompt, answer_type):
+        if call_id.startswith("apple-grape/"):
+            raise InvalidAnswerError("unparseable")
+        return plausible_answer(call_id, prompt, answer_type)
+
+    selection = ProblemSelection(limit=3)
+    _, first, _ = run_experiment(scratch, "self-consistency", selection, FakeLLM(failing_for_grape))
+    assert (first.elicited, first.failed) == (2, ["apple-grape"])
+    _, second, llm = run_experiment(scratch, "self-consistency", selection)
+    assert second.elicited == 1
+    assert llm.calls == [f"apple-grape/answer-{index}" for index in range(5)]
+
+
+def test_chain_of_thought_asks_three_questions_in_order(scratch):
+    run, _, llm = run_experiment(scratch, "cot", ProblemSelection(limit=1))
+    assert llm.calls == [
+        "apple-avocado/factors",
+        "apple-avocado/likelihoods",
+        "apple-avocado/decision",
+    ]
+    assert evaluate_run(scratch, run).variants[0].overall.problems == 1
+
+
+def test_dellma_variants_share_one_elicitation(scratch):
+    run, _, llm = run_experiment(scratch, "dellma", ProblemSelection(limit=1))
+    assert len(llm.calls) == 5  # 2 actions x 64 samples in minibatches of 32 every 24
+    evaluation = evaluate_run(scratch, run)
+    assert {variant.variant for variant in evaluation.variants} == {"pairs", "top1"}
+    assert evaluation.diagnostics == {"rankings": 5, "invalid_rankings": 0}
+
+
+def test_borrowed_artifacts_are_never_generated(scratch):
+    with pytest.raises(MissingArtifactError, match="dellma forecast --llm deepseek-v3"):
+        run_experiment(scratch, "dellma", ProblemSelection(limit=1), artifacts_from="deepseek-v3")
