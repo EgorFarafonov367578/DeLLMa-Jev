@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from dellma.config import ConfigError, ExperimentSpec, config_differences
+from dellma.config import config_differences
 from dellma.domain import Domain
 from dellma.sampling import PerActionSampling
 from dellma.storage import RunConfigMismatchError, RunDirectory
@@ -18,46 +18,31 @@ def test_presets_compose_into_an_experiment(workspace):
     assert set(config.method.aggregations) == {"pairs", "top1"}
 
 
-def test_overrides_are_typed_and_named(workspace):
-    spec = ExperimentSpec(
-        "agriculture-2021",
-        "qwen3.7-flash",
-        "dellma",
-        ("method.sampling.overlap=0.5", "method.aggregations.pairs.alpha=1e-3"),
-    )
-    config = spec.compose(workspace)
-    assert config.method.sampling.overlap == 0.5
-    assert config.method.aggregations["pairs"].alpha == 0.001
-    assert spec.run_name == "dellma+sampling.overlap=0.5+aggregations.pairs.alpha=1e-3"
-
-
 def test_unknown_preset_lists_the_available_ones(workspace):
     with pytest.raises(PresetNotFoundError, match="zero-shot"):
         compose(workspace, method="zero-shoot")
 
 
-def test_malformed_override(workspace):
-    with pytest.raises(ConfigError):
-        compose(workspace, overrides=("method.samples",))
-
-
-def test_unknown_keys_are_rejected(workspace):
+def test_unknown_keys_are_rejected(workspace, tmp_path):
+    preset = tmp_path / "typo.yaml"
+    preset.write_text("kind: direct\nsample: 3\n")
     with pytest.raises(ValidationError):
-        compose(workspace, overrides=("method.sample=3",))
+        compose(workspace, method=str(preset))
 
 
 def test_config_differences(workspace):
     old = compose(workspace, method="dellma")
-    new = compose(workspace, method="dellma", overrides=("method.sampling.overlap=0.5",))
-    assert config_differences(old, new) == ["method.sampling.overlap"]
+    new = old.model_copy(update={"seed": 1})
+    assert config_differences(old, new) == ["seed"]
 
 
 def test_a_run_directory_refuses_a_different_config(workspace, tmp_path):
     run = RunDirectory(tmp_path / "run")
-    run.bind(compose(workspace, method="dellma"))
-    run.bind(compose(workspace, method="dellma"))
-    with pytest.raises(RunConfigMismatchError, match=r"method\.sampling\.overlap"):
-        run.bind(compose(workspace, method="dellma", overrides=("method.sampling.overlap=0.5",)))
+    config = compose(workspace, method="dellma")
+    run.bind(config)
+    run.bind(config)
+    with pytest.raises(RunConfigMismatchError, match="seed"):
+        run.bind(config.model_copy(update={"seed": 1}))
 
 
 @pytest.mark.parametrize(

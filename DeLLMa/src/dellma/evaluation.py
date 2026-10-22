@@ -8,7 +8,6 @@ from typing import Any
 import numpy as np
 from pydantic import BaseModel
 
-from dellma.config import ExperimentConfig, apply_overrides
 from dellma.domain import Domain
 from dellma.ground_truth import GroundTruth, build_ground_truth
 from dellma.methods import Decision, Method, build_method
@@ -18,10 +17,6 @@ from dellma.transcript import Usage
 from dellma.workspace import Workspace
 
 TIE_TOLERANCE = 1e-9
-
-
-class OfflineOverrideError(ValueError):
-    pass
 
 
 class ProblemOutcome(BaseModel):
@@ -78,11 +73,8 @@ class RunEvaluation(BaseModel):
     usage: Usage | None
 
 
-def evaluate_run(
-    workspace: Workspace, run: RunDirectory, overrides: Sequence[str] = ()
-) -> RunEvaluation:
-    """`overrides` may only change the aggregation, since the LLM is not asked again."""
-    config = _with_offline_overrides(run.load_config(), overrides)
+def evaluate_run(workspace: Workspace, run: RunDirectory) -> RunEvaluation:
+    config = run.load_config()
     method = build_method(config.method)
     problems = {problem.id: problem for problem in Domain(config.domain).problems()}
     records = run.load_records(method.record_type)
@@ -113,17 +105,6 @@ def _outcomes_by_variant(
         for variant, decision in method.decide(problem, record).items():
             outcomes.setdefault(variant, []).append(_outcome(problem, decision, true_utilities))
     return outcomes
-
-
-def _with_offline_overrides(config: ExperimentConfig, overrides: Sequence[str]) -> ExperimentConfig:
-    if not overrides:
-        return config
-    if forbidden := [o for o in overrides if not o.startswith("method.aggregations.")]:
-        raise OfflineOverrideError(
-            f"Only method.aggregations.* can change without asking the LLM again: {forbidden}"
-        )
-    raw = apply_overrides(config.model_dump(mode="json"), overrides)
-    return ExperimentConfig.model_validate(raw)
 
 
 def _total_diagnostics(counters: Iterable[Counter[str]]) -> dict[str, int]:

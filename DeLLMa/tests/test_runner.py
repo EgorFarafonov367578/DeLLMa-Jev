@@ -21,9 +21,9 @@ from .conftest import FakeLLM, compose, load_forecast, plausible_answer
 
 
 def run_experiment(workspace, method, selection=ProblemSelection(), llm=None, artifacts_from=None):
-    spec = ExperimentSpec("agriculture-2021", "qwen3.7-flash", method, (), artifacts_from)
+    spec = ExperimentSpec("agriculture-2021", "qwen3.7-flash", method, artifacts_from)
     config = spec.compose(workspace)
-    run = RunDirectory.of(workspace, config, spec.run_name)
+    run = RunDirectory.of(workspace, config, spec.method)
     llm = llm or FakeLLM()
     result = asyncio.run(ExperimentRunner(workspace, config, run, selection).run(llm.factory))
     return run, result, llm

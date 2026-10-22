@@ -1,7 +1,5 @@
 """Experiment = domain + LLM + method (+ seed), composed from YAML presets in configs/."""
 
-import copy
-from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -13,10 +11,6 @@ from dellma.domain import DomainConfig
 from dellma.llm import LLMConfig
 from dellma.methods import MethodConfig
 from dellma.workspace import Workspace
-
-
-class ConfigError(ValueError):
-    pass
 
 
 class ExperimentConfig(BaseModel):
@@ -36,19 +30,12 @@ class ExperimentConfig(BaseModel):
 
 @dataclass(frozen=True)
 class ExperimentSpec:
-    """An experiment as requested on the command line: preset names plus `key=value` overrides."""
+    """An experiment as requested on the command line: preset names."""
 
     domain: str
     llm: str
     method: str
-    overrides: tuple[str, ...] = ()
     artifacts_from: str | None = None
-
-    @property
-    def run_name(self) -> str:
-        """`dellma`, or `dellma+sampling.samples_per_action=16` when overridden."""
-        suffix = "".join(f"+{override.removeprefix('method.')}" for override in self.overrides)
-        return self.method + suffix
 
     def compose(self, workspace: Workspace) -> ExperimentConfig:
         raw: dict[str, Any] = {
@@ -58,7 +45,7 @@ class ExperimentSpec:
         }
         if self.artifacts_from:
             raw["artifacts_from"] = self.artifacts_from
-        return ExperimentConfig.model_validate(apply_overrides(raw, self.overrides))
+        return ExperimentConfig.model_validate(raw)
 
 
 def load_domain(workspace: Workspace, name: str) -> DomainConfig:
@@ -81,32 +68,12 @@ def write_yaml(path: Path, data: Any) -> None:
     path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100))
 
 
-def apply_overrides(raw: dict[str, Any], overrides: Iterable[str]) -> dict[str, Any]:
-    """`method.sampling.overlap=0.5` sets raw['method']['sampling']['overlap'] to 0.5."""
-    result = copy.deepcopy(raw)
-    for override in overrides:
-        key, separator, value = override.partition("=")
-        if not separator or not key:
-            raise ConfigError(f"Overrides look like key.path=value, got {override!r}")
-        _assign(result, key.split("."), yaml.safe_load(value))
-    return result
-
-
 def config_differences(old: ExperimentConfig, new: ExperimentConfig) -> list[str]:
     """Dotted keys whose values differ, e.g. ['method.sampling.overlap']."""
     old_values = _flatten(old.model_dump(mode="json"))
     new_values = _flatten(new.model_dump(mode="json"))
     keys = old_values.keys() | new_values.keys()
     return sorted(key for key in keys if old_values.get(key) != new_values.get(key))
-
-
-def _assign(tree: dict[str, Any], path: Sequence[str], value: Any) -> None:
-    *parents, leaf = path
-    for name in parents:
-        tree = tree.setdefault(name, {})
-        if not isinstance(tree, dict):
-            raise ConfigError(f"Cannot override inside {name!r}: it is not a mapping")
-    tree[leaf] = value
 
 
 def _flatten(tree: Any, prefix: str = "") -> dict[str, Any]:

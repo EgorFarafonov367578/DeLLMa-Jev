@@ -50,14 +50,13 @@ def test_run_then_report(dellma, scratch):
     assert "| random choice | 50.0 |" in report.output
 
 
-def test_offline_evaluation_cannot_change_the_elicitation(dellma, scratch):
+def test_evaluate_scores_a_run_again(dellma, scratch):
     dellma("run", *AGRICULTURE, "-m", "dellma", "--limit", "1")
     run = scratch.runs_dir / "agriculture-2021" / "qwen3.7-flash" / "dellma"
-    rescored = dellma("evaluate", str(run), "--set", "method.aggregations.pairs.alpha=0.1")
+    (run / "metrics.json").unlink()
+    rescored = dellma("evaluate", str(run))
     assert rescored.exit_code == 0, rescored.output
-    refused = dellma("evaluate", str(run), "--set", "method.sampling.overlap=0.5")
-    assert refused.exit_code == 2
-    assert "Only method.aggregations" in refused.output
+    assert (run / "metrics.json").exists()
 
 
 def test_unknown_preset_is_a_clear_error(dellma):

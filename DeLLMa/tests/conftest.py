@@ -44,9 +44,8 @@ def compose(
     domain: str = "agriculture-2021",
     llm: str = "qwen3.7-flash",
     method: str = "zero-shot",
-    overrides: tuple[str, ...] = (),
 ) -> ExperimentConfig:
-    return ExperimentSpec(domain, llm, method, overrides).compose(workspace)
+    return ExperimentSpec(domain, llm, method).compose(workspace)
 
 
 def load_forecast(workspace: Workspace, config: ExperimentConfig) -> Forecast:

@@ -13,9 +13,9 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
-from dellma.config import ConfigError, ExperimentSpec, load_domain, load_llm
+from dellma.config import ExperimentSpec, load_domain, load_llm
 from dellma.domain import DomainConfig
-from dellma.evaluation import OfflineOverrideError, RunEvaluation, evaluate_run
+from dellma.evaluation import RunEvaluation, evaluate_run
 from dellma.forecasting import Forecaster, MissingArtifactError
 from dellma.legacy import Presets, find_legacy_runs, import_legacy_run
 from dellma.llm import LLMConfig, MissingApiKeyError, OpenAILLMs, TranscriptMismatchError
@@ -33,10 +33,8 @@ app = typer.Typer(
 console = Console()
 
 USER_ERRORS = (
-    ConfigError,
     MissingApiKeyError,
     MissingArtifactError,
-    OfflineOverrideError,
     PresetNotFoundError,
     RunConfigMismatchError,
     TranscriptMismatchError,
@@ -45,9 +43,6 @@ USER_ERRORS = (
 
 Domain = Annotated[str, typer.Option("--domain", "-d", help="Preset in configs/domains or a YAML.")]
 Llm = Annotated[str, typer.Option("--llm", "-l", help="Preset in configs/llms or a YAML.")]
-Overrides = Annotated[
-    list[str] | None, typer.Option("--set", help="Override a config value: key.path=value.")
-]
 Markdown = Annotated[bool, typer.Option("--markdown", help="Print a Markdown table.")]
 RunPaths = Annotated[
     list[Path], typer.Argument(help="Run directories, or folders containing them.")
@@ -79,8 +74,7 @@ def run(
     methods: Annotated[
         list[str], typer.Option("--method", "-m", help="Preset in configs/methods; repeatable.")
     ],
-    overrides: Overrides = None,
-    name: Annotated[str | None, typer.Option(help="Run name (default: method+overrides).")] = None,
+    name: Annotated[str | None, typer.Option(help="Run name (default: the method).")] = None,
     sizes: Annotated[
         str | None, typer.Option(help="Only problems with these numbers of actions, e.g. 2,3.")
     ] = None,
@@ -97,9 +91,7 @@ def run(
     workspace: Workspace = context.obj
     selection = ProblemSelection(_parse_sizes(sizes), limit)
     with _reporting_user_errors():
-        specs = [
-            ExperimentSpec(domain, llm, m, tuple(overrides or ()), artifacts_from) for m in methods
-        ]
+        specs = [ExperimentSpec(domain, llm, m, artifacts_from) for m in methods]
         runners = [_runner(workspace, spec, name, selection) for spec in specs]
         if dry_run:
             for runner in runners:
@@ -114,19 +106,11 @@ def run(
 
 
 @app.command()
-def evaluate(
-    context: typer.Context,
-    runs: RunPaths,
-    overrides: Overrides = None,
-    markdown: Markdown = False,
-) -> None:
-    """Score runs again, e.g. with other aggregation settings (no LLM calls)."""
+def evaluate(context: typer.Context, runs: RunPaths, markdown: Markdown = False) -> None:
+    """Score runs again from their saved answers (no LLM calls)."""
     workspace: Workspace = context.obj
     with _reporting_user_errors():
-        if overrides:
-            evaluations = [evaluate_run(workspace, run, overrides) for run in _find_runs(runs)]
-        else:
-            evaluations = [_evaluate_and_save(workspace, run) for run in _find_runs(runs)]
+        evaluations = [_evaluate_and_save(workspace, run) for run in _find_runs(runs)]
     _print_results(evaluations, markdown)
 
 
@@ -176,7 +160,7 @@ def _runner(
     workspace: Workspace, spec: ExperimentSpec, name: str | None, selection: ProblemSelection
 ) -> ExperimentRunner:
     config = spec.compose(workspace)
-    run_directory = RunDirectory.of(workspace, config, name or spec.run_name)
+    run_directory = RunDirectory.of(workspace, config, name or spec.method)
     return ExperimentRunner(workspace, config, run_directory, selection)
 
 

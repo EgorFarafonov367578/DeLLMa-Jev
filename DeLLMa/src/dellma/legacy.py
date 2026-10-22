@@ -9,7 +9,7 @@ import json
 import logging
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +50,8 @@ PAIR_LINE = re.compile(
 class LegacyRun:
     folder: Path
     spec: ExperimentSpec
+    sampling: PerActionSampling | None = None
+    """The sampling of an ablation run, when it differs from the preset's."""
 
 
 @dataclass(frozen=True)
@@ -69,14 +71,17 @@ def find_legacy_runs(
         if (folder / "rank").is_dir():
             yield LegacyRun(folder / "rank", ExperimentSpec(domain, llm, presets.naive))
         for minibatch in sorted((folder / "rank-minibatch").glob("*")):
-            overrides = _sampling_overrides(minibatch.name)
-            yield LegacyRun(minibatch, ExperimentSpec(domain, llm, presets.dellma, overrides))
+            spec = ExperimentSpec(domain, llm, presets.dellma)
+            yield LegacyRun(minibatch, spec, _minibatch_sampling(minibatch.name))
 
 
 def import_legacy_run(workspace: Workspace, legacy: LegacyRun) -> RunDirectory:
-    spec = _without_default_overrides(workspace, legacy.spec)
-    config = spec.compose(workspace)
-    run = RunDirectory.of(workspace, config, spec.run_name)
+    config = legacy.spec.compose(workspace)
+    name = legacy.spec.method
+    if legacy.sampling is not None:
+        name += _ablation_suffix(config.method.sampling, legacy.sampling)
+        config = _with_sampling(config, legacy.sampling)
+    run = RunDirectory.of(workspace, config, name)
     run.bind(config)
     for problem in Domain(config.domain).problems():
         if folder := _problem_folder(legacy.folder, problem):
@@ -93,26 +98,31 @@ def _problem_folder(method_folder: Path, problem: DecisionProblem) -> Path | Non
     )
 
 
-def _sampling_overrides(folder_name: str) -> tuple[str, ...]:
+def _minibatch_sampling(folder_name: str) -> PerActionSampling:
     parameters = MINIBATCH_PARAMETERS.fullmatch(folder_name)
     if parameters is None:
         raise ValueError(f"Unrecognized DeLLMa result folder {folder_name!r}")
-    return (
-        f"method.sampling.samples_per_action={parameters['samples']}",
-        f"method.sampling.minibatch_size={parameters['size']}",
-        f"method.sampling.overlap={int(parameters['overlap']) / 100}",
+    return PerActionSampling(
+        samples_per_action=int(parameters["samples"]),
+        minibatch_size=int(parameters["size"]),
+        overlap=int(parameters["overlap"]) / 100,
     )
 
 
-def _without_default_overrides(workspace: Workspace, spec: ExperimentSpec) -> ExperimentSpec:
-    """Keeps only the overrides that change the preset, so default runs keep plain names."""
-    preset = replace(spec, overrides=()).compose(workspace)
-    changing = tuple(
-        override
-        for override in spec.overrides
-        if replace(spec, overrides=(override,)).compose(workspace) != preset
+def _ablation_suffix(preset: BaseModel, sampling: PerActionSampling) -> str:
+    """`+sampling.samples_per_action=16` for each value that differs from the preset, so runs with
+    the preset's sampling keep the plain preset name."""
+    preset_values = preset.model_dump()
+    return "".join(
+        f"+sampling.{field}={value}"
+        for field, value in sampling.model_dump().items()
+        if preset_values.get(field) != value
     )
-    return replace(spec, overrides=changing)
+
+
+def _with_sampling(config: ExperimentConfig, sampling: PerActionSampling) -> ExperimentConfig:
+    method = config.method.model_copy(update={"sampling": sampling})
+    return config.model_copy(update={"method": method})
 
 
 def _read_record(folder: Path, problem: DecisionProblem, config: ExperimentConfig) -> BaseModel:

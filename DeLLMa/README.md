@@ -40,10 +40,9 @@ problems and logged calls are not asked again.
 | Command | What it does |
 |---|---|
 | `dellma run -d D -l L -m M [-m M2 ...]` | run (or resume) methods; `--dry-run` prints how many LLM calls are needed |
-| `dellma run ... --set method.sampling.samples_per_action=16` | override any config value; the run is named `dellma+sampling.samples_per_action=16` |
 | `dellma run ... --sizes 2,3` / `--limit 56` | only some problems; samples stay the same as in the full run, so runs can be extended |
 | `dellma run ... --artifacts-from gpt-4-1106-preview` | use another LLM's report summary and state forecast |
-| `dellma evaluate RUN [--set method.aggregations.pairs.alpha=1e-3]` | score again without LLM calls, e.g. other Bradley–Terry settings |
+| `dellma evaluate RUN` | score again from the saved answers and the run's own config, without LLM calls |
 | `dellma report RUN_OR_FOLDER ... [--markdown]` | results table (from saved metrics when up to date) |
 | `dellma forecast -d D -l L` | steps 1–2 only: report summary and state forecast |
 | `dellma import-legacy results_qwen -d agriculture-2021 -l qwen3.7-flash` | import result folders of the original code |
@@ -60,6 +59,8 @@ An experiment is a domain, an LLM and a method — presets in `configs/` — plu
   (`json_schema`, or `json_object` for providers without JSON-schema support).
 - `configs/methods/` — `zero-shot`, `self-consistency`, `cot`, `dellma` (Pairs + Top1),
   `dellma-naive`, and the authors' Stocks settings `dellma-stocks`, `dellma-naive-stocks`.
+  Other settings (sample sizes, overlap, Bradley–Terry alpha) are another preset file; the run
+  directory is named after the preset.
 
 The resolved config is saved as `runs/.../config.yaml`; a run directory refuses to resume with a
 different config.
