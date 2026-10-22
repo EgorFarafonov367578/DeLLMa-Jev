@@ -102,3 +102,12 @@ def test_report_summary_prompt(workspace):
     prompt = report_summary_prompt(Domain(config.domain), report)
     assert prompt.user == (GOLDEN / "agriculture-2021" / "report-summary.txt").read_text()
     assert prompt.system == config.domain.system_prompt
+
+
+def test_a_domain_can_replace_the_agriculture_wording(workspace):
+    domain = Domain(compose(workspace, "degree").domain)
+    report = workspace.resolve(domain.config.context.report).read_text()
+    summary_prompt = report_summary_prompt(domain, report).user
+    assert "labor market report" in summary_prompt
+    for agricultural in ("USDA", "farmer", "plant"):
+        assert agricultural not in summary_prompt

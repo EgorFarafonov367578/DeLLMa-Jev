@@ -10,16 +10,41 @@ from pydantic import BaseModel, ConfigDict
 
 from dellma.datasets import CropStatistics, price_on, read_crop_statistics, read_stock_prices
 from dellma.problem import Product
-from dellma.templating import render
+from dellma.templating import render, render_string
 from dellma.workspace import Workspace
 
 
+class ReportWording(BaseModel):
+    """Domain-specific phrases of the report prompts. The defaults are the authors' agriculture
+    texts; `product_focus` and `statistics` are Jinja templates rendered with `product` (and the
+    product's `statistics` row)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: str = "an agriculture report published by the USDA"
+    scope: str = "the fruit and nut market in the United States"
+    summary_focus: str = (
+        "price, yield, production, and other information relevant to a farmer making decisions"
+        " about what to plant. You should also include key factors, such as weather, supply"
+        " chain, and demand, that affect the market."
+    )
+    product_focus: str = "{{ product.id }} prices and production"
+    statistics: str = (
+        "California Price and Yield Statistics: the average {{ product.id }} yield is"
+        " {{ statistics.yield_per_acre }} and the average price per unit is"
+        " {{ statistics.price_per_unit }}."
+    )
+
+
 class UsdaReportConfig(BaseModel):
+    """A market report summarized by the LLM, plus this season's statistics per product."""
+
     model_config = ConfigDict(extra="forbid")
 
     kind: Literal["usda_report"] = "usda_report"
     report: Path
     statistics: Path
+    wording: ReportWording = ReportWording()
 
 
 class PriceHistoryConfig(BaseModel):
@@ -48,18 +73,30 @@ class ContextSource(Protocol):
 
 
 class UsdaReportContext:
-    """Agriculture: the LLM's summary of a USDA report plus this season's price and yield."""
+    """The LLM's summary of a market report plus this season's statistics per product."""
 
-    def __init__(self, summary: ReportSummary, statistics: Mapping[str, CropStatistics]):
+    def __init__(
+        self,
+        summary: ReportSummary,
+        statistics: Mapping[str, CropStatistics],
+        wording: ReportWording,
+    ):
         self._summary = summary
         self._statistics = statistics
+        self._wording = wording
 
     def render(self, products: Sequence[Product]) -> str:
         return render(
             "usda_report_context.j2",
             products=products,
             summary=self._summary,
-            statistics=self._statistics,
+            wording=self._wording,
+            statistics={product.id: self._statistics_line(product) for product in products},
+        )
+
+    def _statistics_line(self, product: Product) -> str:
+        return render_string(
+            self._wording.statistics, product=product, statistics=self._statistics[product.id]
         )
 
 
@@ -115,6 +152,6 @@ def build_context_source(
             if summary is None:
                 raise ValueError("The USDA report context needs the LLM's report summary")
             statistics = read_crop_statistics(workspace.resolve(config.statistics))
-            return UsdaReportContext(summary, statistics)
+            return UsdaReportContext(summary, statistics, config.wording)
         case PriceHistoryConfig():
             return PriceHistoryContext(config, workspace.resolve(config.prices_dir), budget, unit)

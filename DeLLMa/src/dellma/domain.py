@@ -53,6 +53,9 @@ class DomainConfig(BaseModel):
     unit: str
     period: str
     explanation_hint: str
+    decision_topic: str = "planting decisions"
+    """Completes "a forecast of future state variables relevant to ..." in DeLLMa prompts; the
+    default is the authors' text, which their Stocks prompts use as well."""
     products: list[ProductConfig]
     state_variables: StateVariablesConfig
     values_per_state_variable: int = 3

@@ -1,0 +1,11 @@
+Labor market overview: journalists and programmers in Russia, 2026
+
+This overview is compiled for school graduates in Russia who choose a university degree in 2026.
+
+Salaries. According to Rosstat, the median monthly salary in Russia was 73,871 rubles in April 2025, and the average accrued salary for 2025 was about 100,000 rubles. Salaries in information technology are well above the national level: Habr Career reports a median IT salary of about 180,000 rubles per month, about 19% more than in the first half of 2024. Regional IT salaries average about 150,000 rubles, against about 221,000 rubles in Moscow and 184,000 rubles in Saint Petersburg. In May 2026 hh.ru reported that salaries offered in IT are higher than the national average. For journalists, hh.ru reports a median offered salary of 59,200 rubles per month for 2025, while job seekers expect about 66,700 rubles.
+
+Programmers. Demand for software developers is supported by import substitution of foreign software and by state support of accredited IT companies. Entry is harder than a few years ago: employers mostly look for experienced specialists, and graduates compete for a limited number of junior positions. Pay depends strongly on experience, specialization and city. Work is mostly office or remote, with deadlines and on-call duties in some teams.
+
+Journalists. Employment is concentrated in state-owned and large media holdings; independent media face legal and financial pressure, and the advertising market is shifting to large online platforms. Many journalists combine several jobs or work freelance. Work involves irregular hours and news-cycle pressure. Pay is below the national median for most positions, with large differences between federal media in Moscow and regional outlets.
+
+Key factors: the state of the Russian economy and inflation; government regulation of media and of the IT industry; demand for import substitution in software; competition for entry-level positions; automation of routine writing and coding tasks by AI tools.

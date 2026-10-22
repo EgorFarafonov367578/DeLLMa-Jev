@@ -1,14 +1,14 @@
-Below is an agriculture report published by the USDA:
+Below is {{ wording.source }}:
 
 {{ report }}
 
 
 Please write a detailed summary of the report.
 You should format your response as a JSON object. The JSON object should contain the following keys:
-- 'summary': a string that summarize, in detail, the overview of the report. Your summary should include price, yield, production, and other information relevant to a farmer making decisions about what to plant. You should also include key factors, such as weather, supply chain, and demand, that affect the market.
+- 'summary': a string that summarize, in detail, the overview of the report. Your summary should include {{ wording.summary_focus }}
 {%- for product in products %}
 
-- '{{ product.id }}': a string that describes, in detail, information pertaining to {{ product.id }} in the report. You should include information on {{ product.id }} prices and production, as well as factors that affect them.
+- '{{ product.id }}': a string that describes, in detail, information pertaining to {{ product.id }} in the report. You should include information on {{ product_focus[product.id] }}, as well as factors that affect them.
 {%- endfor %}
 
 - 'factors': a list of strings that enumerates the factors that affect the market, based on the report. You should include at least 5 factors, ranked in decreasing order of importance.

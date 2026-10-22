@@ -1,4 +1,4 @@
-I would like to adopt a decision making under uncertainty framework to make my decision. The goal of you, the decision maker, is to choose an optimal action, while accounting for uncertainty in the unknown state. Previously, you have already provided a forecast of future state variables relevant to planting decisions. The state is a vector of {{ beliefs | length }} elements, each of which is a random variable. The state variables (and their most probable values) are enumerated below:
+I would like to adopt a decision making under uncertainty framework to make my decision. The goal of you, the decision maker, is to choose an optimal action, while accounting for uncertainty in the unknown state. Previously, you have already provided a forecast of future state variables relevant to {{ decision_topic }}. The state is a vector of {{ beliefs | length }} elements, each of which is a random variable. The state variables (and their most probable values) are enumerated below:
 {%- for name, values in beliefs.items() %}
 
 - {{ name }}: {{ values }}

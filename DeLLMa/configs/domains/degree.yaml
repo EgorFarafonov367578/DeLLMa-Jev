@@ -1,0 +1,35 @@
+# Test domain: which degree should a school graduate in Russia choose in 2026?
+# Context: a short labor market overview (summarized by the LLM) and 2025 median salaries.
+# Ground truth: median salary x calm-stability weight (the weights are an assumption; see
+# data/degree/SOURCES.md). Reuses the report and revenue kinds of agriculture with its own wording.
+name: degree
+decision_maker: student
+system_prompt: You are a helpful career counselor helping school graduates in Russia decide which university degree to pursue.
+goal: I'm a school graduate in Russia choosing a university degree in 2026. I would like to get a stable, calm and well-paid job after '{{ budget }}' years of study.
+budget: 4
+unit: years
+period: year
+explanation_hint: You should include information on the expected salary, job stability and workload of each profession, as well as factors that affect them.
+decision_topic: the choice of a profession
+products: [journalist, programmer]
+state_variables:
+  shared:
+    economic condition: the condition of the Russian economy in the coming years, including inflation and growth
+    government regulation: the government regulation of media and of the IT industry in Russia in the coming years
+  per_product:
+    "{{ product.id }} salary change": the change in the salary of a {{ product.id }} in Russia in the coming years
+    "{{ product.id }} job stability": the stability of employment of a {{ product.id }} in Russia in the coming years
+    "{{ product.id }} workload": the workload and stress of a {{ product.id }} in Russia in the coming years
+context:
+  kind: usda_report
+  report: data/degree/labor-market-2026.txt
+  statistics: data/degree/stats-2025.csv
+  wording:
+    source: a labor market report for school graduates in Russia
+    scope: the labor market for journalists and programmers in Russia
+    summary_focus: salaries, demand for specialists, job stability, workload, and other information relevant to a school graduate choosing a profession. You should also include key factors, such as the economy, regulation, and competition for jobs, that affect the market.
+    product_focus: "{{ product.id }} salaries and demand"
+    statistics: "Salary statistics: the median salary of a {{ product.id }} in Russia is {{ statistics.price_per_unit }}."
+ground_truth:
+  kind: next_season_revenue
+  statistics: data/degree/ground-truth.csv

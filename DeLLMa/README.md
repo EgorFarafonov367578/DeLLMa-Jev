@@ -54,7 +54,9 @@ An experiment is a domain, an LLM and a method — presets in `configs/` — plu
 - `configs/domains/` — products, budget, prompts' goal and system message, state variables,
   context source (`usda_report` | `price_history`) and ground truth
   (`next_season_revenue` | `holding_return`). A new domain is a new YAML file; a new kind of data
-  is a small class in `context.py` / `ground_truth.py`.
+  is a small class in `context.py` / `ground_truth.py`. The report prompts' domain phrases
+  (`context.wording`) and `decision_topic` default to the authors' agriculture texts;
+  `configs/domains/degree.yaml` is a small test domain that sets its own.
 - `configs/llms/` — model id, provider pinning, reasoning, `structured_output`
   (`json_schema`, or `json_object` for providers without JSON-schema support).
 - `configs/methods/` — `zero-shot`, `self-consistency`, `cot`, `dellma` (Pairs + Top1),

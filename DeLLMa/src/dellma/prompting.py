@@ -8,12 +8,12 @@ from collections.abc import Sequence
 from typing import Any
 
 from dellma.beliefs import StateBeliefs
-from dellma.context import ContextSource
+from dellma.context import ContextSource, UsdaReportConfig
 from dellma.domain import Domain
 from dellma.llm import Prompt
 from dellma.problem import DecisionProblem
 from dellma.sampling import StateActionSample
-from dellma.templating import render
+from dellma.templating import render, render_string
 
 SECTION_BREAK = "\n\n"
 
@@ -97,7 +97,9 @@ class PromptBuilder:
         if self._beliefs is None:
             raise ValueError("DeLLMa prompts need the state forecast (run `dellma forecast`)")
         return render(
-            "state_overview.j2", beliefs=self._beliefs.for_variables(problem.state_variables)
+            "state_overview.j2",
+            beliefs=self._beliefs.for_variables(problem.state_variables),
+            decision_topic=self._domain.config.decision_topic,
         )
 
     def _answer_guidance(self) -> dict[str, str]:
@@ -112,10 +114,22 @@ class PromptBuilder:
 
 
 def report_summary_prompt(domain: Domain, report: str) -> Prompt:
-    """Agriculture context: the LLM digests the USDA report once, before any decision."""
-    return _prompt(
-        domain, render("usda_report_summary.j2", report=report, products=domain.products)
+    """Report context: the LLM digests the report once, before any decision."""
+    context = domain.config.context
+    if not isinstance(context, UsdaReportConfig):
+        raise ValueError(f"Domain {domain.config.name!r} has no report to summarize")
+    product_focus = {
+        product.id: render_string(context.wording.product_focus, product=product)
+        for product in domain.products
+    }
+    request = render(
+        "usda_report_summary.j2",
+        report=report,
+        products=domain.products,
+        wording=context.wording,
+        product_focus=product_focus,
     )
+    return _prompt(domain, request)
 
 
 def _prompt(domain: Domain, *sections: str) -> Prompt:
