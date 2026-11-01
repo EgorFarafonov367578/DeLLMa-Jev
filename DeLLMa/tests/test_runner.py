@@ -11,21 +11,24 @@ from dellma.evaluation import evaluate_run
 from dellma.forecasting import MissingArtifactError
 from dellma.llm import InvalidAnswerError
 from dellma.methods import build_method
-from dellma.methods.dellma import DeLLMaRecord
+from dellma.methods.dellma import DeLLMaRecord, JevScores
 from dellma.methods.direct import DirectRecord
 from dellma.problem import ProblemSelection
 from dellma.runner import ExperimentRunner
 from dellma.storage import RunDirectory
 
-from .conftest import FakeLLM, compose, load_forecast, plausible_answer
+from .conftest import FakeJevServer, FakeLLM, compose, load_forecast, plausible_answer
 
 
-def run_experiment(workspace, method, selection=ProblemSelection(), llm=None, artifacts_from=None):
+def run_experiment(
+    workspace, method, selection=ProblemSelection(), llm=None, artifacts_from=None, jevs=None
+):
     spec = ExperimentSpec("agriculture-2021", "qwen3.7-flash", method, artifacts_from)
     config = spec.compose(workspace)
     run = RunDirectory.of(workspace, config, spec.method)
     llm = llm or FakeLLM()
-    result = asyncio.run(ExperimentRunner(workspace, config, run, selection).run(llm.factory))
+    runner = ExperimentRunner(workspace, config, run, selection, jevs)
+    result = asyncio.run(runner.run(llm.factory))
     return run, result, llm
 
 
@@ -86,6 +89,54 @@ def test_dellma_variants_share_one_elicitation(scratch):
     evaluation = evaluate_run(scratch, run)
     assert {variant.variant for variant in evaluation.variants} == {"pairs", "top1"}
     assert evaluation.diagnostics == {"rankings": 5, "invalid_rankings": 0}
+
+
+def test_jev_can_order_the_pairs_instead_of_the_llm(scratch, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    jev = FakeJevServer()
+    run, result, llm = run_experiment(
+        scratch, "dellma-jev-utility", ProblemSelection(limit=1), jevs=jev.client
+    )
+    assert result.elicited == 1
+    assert llm.calls == []
+    assert len(jev.requests) == 5
+    first = jev.requests[0]
+    assert first["model"] == "typesafe/jev-1.13"
+    assert "I'm a farmer in California" in first["state"]
+    assert len(first["questions"]) == 32
+    assert all(question["type"] == "score" for question in first["questions"].values())
+
+    (record,) = run.load_records(DeLLMaRecord).values()
+    assert all(isinstance(ranking, JevScores) for ranking in record.rankings)
+    evaluation = evaluate_run(scratch, run)
+    for variant in evaluation.variants:
+        assert [outcome.chosen for outcome in variant.outcomes] == [1]
+
+
+def test_jev_zero_shot_picks_the_most_probable_action(scratch, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    jev = FakeJevServer()
+    run, result, llm = run_experiment(
+        scratch, "jev-zero-shot", ProblemSelection(limit=3), jevs=jev.client
+    )
+    assert result.elicited == 3
+    assert llm.calls == []
+    assert len(jev.requests) == 3
+    first = jev.requests[0]
+    assert "I'm a farmer in California" in first["state"]
+    (question,) = first["questions"].values()
+    assert question["type"] == "choice"
+    assert list(question["criteria"]) == [
+        "Action 1. apple: 10 acres",
+        "Action 2. avocado: 10 acres",
+    ]
+
+    (variant,) = evaluate_run(scratch, run).variants
+    assert [outcome.chosen for outcome in variant.outcomes] == [0, 0, 0]
+
+
+def test_jev_scores_rank_pairs_by_descending_score():
+    assert JevScores(scores=[0.5, 2.0, 0.5, 1.0]).rank == [2, 4, 1, 3]
 
 
 def test_borrowed_artifacts_are_never_generated(scratch):

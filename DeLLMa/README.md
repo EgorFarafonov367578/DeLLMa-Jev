@@ -61,6 +61,28 @@ An experiment is a domain, an LLM and a method — presets in `configs/` — plu
   (`json_schema`, or `json_object` for providers without JSON-schema support).
 - `configs/methods/` — `zero-shot`, `self-consistency`, `cot`, `dellma` (Pairs + Top1),
   `dellma-naive`, and the authors' Stocks settings `dellma-stocks`, `dellma-naive-stocks`.
+  A DeLLMa preset is laid out by the paper's steps, and steps 2 and 3 each say who does them:
+  ```yaml
+  forecasting: {kind: llm}                # step 2: probabilities of the state values
+  utility: {kind: llm, temperature: 0.0}  # step 3: who orders the pairs of each minibatch
+  ```
+  `kind: jev, model: typesafe/jev-1.13` hands a step to Jev (TypeSafe AI via routerai's
+  decisions API, `jev.py`, the `typesafe-sdk` package, the same `LLM_API_KEY`; any routerai
+  decisions model works, e.g. `cloudflare/clef`):
+  - `dellma-jev-forecasting`: the LLM still enumerates the values; Jev answers one `choice`
+    question per variable. Cached as `artifacts/<domain>/<llm>/state_beliefs.typesafe_jev-1.13.json`
+    and shown as numbers in the ranking prompts.
+  - `dellma-jev-utility`: Jev scores every pair of a minibatch on a `very bad … very good` rubric
+    (one request per minibatch, the problem statement as its `state`); the pairs are ordered by
+    score and aggregated into Pairs / Top1 as usual. Jev calls are not in `transcript.jsonl`, so
+    reports show no cost for them.
+  - `dellma-jev-full`: both steps by Jev; the LLM only enumerates the state values (and writes the
+    report summary).
+
+  `jev-zero-shot` is zero-shot with Jev instead of the LLM: Jev gets the problem (context, goal,
+  actions) and one `choice` question over the action labels; the most probable action is chosen,
+  and the probabilities are the decision's utilities (ties show in the report). The LLM of `-l` is
+  only used for its report summary in the context.
   Other settings (sample sizes, overlap, Bradley–Terry alpha) are another preset file; the run
   directory is named after the preset.
 

@@ -62,7 +62,8 @@ def main(
         format="%(message)s",
         handlers=[RichHandler(console=console, show_path=False)],
     )
-    logging.getLogger("httpx2").setLevel(logging.WARNING)
+    for chatty in ("httpx2", "typesafe_sdk"):
+        logging.getLogger(chatty).setLevel(logging.WARNING)
     context.obj = Workspace(workspace.resolve())
 
 
@@ -220,7 +221,7 @@ def _print_preview(workspace: Workspace, runner: ExperimentRunner) -> None:
     console.print(
         f"[bold]{_relative(workspace, runner.run_directory.path)}[/]: "
         f"{len(preview.pending)} problems to elicit ({preview.finished} done), "
-        f"up to {preview.llm_calls} LLM calls"
+        f"up to {preview.llm_calls} calls"
     )
     for path in preview.missing_artifacts:
         console.print(f"  will first generate {_relative(workspace, path)}")

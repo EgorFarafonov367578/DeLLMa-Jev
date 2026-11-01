@@ -4,16 +4,19 @@ import asyncio
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from openai import APIError
+from typesafe_sdk import TypeSafeError
 
 from dellma.beliefs import StateBeliefs
 from dellma.config import ExperimentConfig
 from dellma.domain import Domain
 from dellma.forecasting import Forecaster
+from dellma.jev import Jev, JevFactory
 from dellma.llm import AnswerSource, InvalidAnswerError, LLMFactory
 from dellma.methods import build_method
 from dellma.problem import DecisionProblem, ProblemSelection
@@ -45,13 +48,15 @@ class ExperimentRunner:
         config: ExperimentConfig,
         run: RunDirectory,
         selection: ProblemSelection = ProblemSelection(),
+        jevs: JevFactory | None = None,
     ):
         self._workspace = workspace
         self._config = config
         self._run = run
         self._selection = selection
         self._domain = Domain(config.domain)
-        self._method = build_method(config.method)
+        self._jevs = jevs or partial(Jev, env_file=workspace.env_file)
+        self._method = build_method(config.method, self._jevs)
 
     @property
     def config(self) -> ExperimentConfig:
@@ -69,7 +74,9 @@ class ExperimentRunner:
             pending=pending,
             finished=len(selected) - len(pending),
             llm_calls=sum(self._method.planned_calls(problem) for problem in pending),
-            missing_artifacts=forecaster.missing(with_beliefs=self._method.needs_beliefs),
+            missing_artifacts=forecaster.missing(
+                with_beliefs=self._method.needs_beliefs, jev_model=self._method.forecasting_jev
+            ),
         )
 
     async def run(
@@ -79,7 +86,8 @@ class ExperimentRunner:
         pending = self.preview().pending
         if not pending:
             return RunResult(elicited=0, failed=[])
-        forecast = await self._forecaster(llms).forecast(with_beliefs=self._method.needs_beliefs)
+        forecaster = self._forecaster(llms, self._forecasting_jev())
+        forecast = await forecaster.forecast(with_beliefs=self._method.needs_beliefs)
         prompts = PromptBuilder(self._domain, forecast.context, forecast.beliefs)
         plans = self._plan_all_problems(forecast.beliefs)
         llm = llms(self._run.transcript())
@@ -92,11 +100,15 @@ class ExperimentRunner:
         failed = [problem.id for problem, ok in zip(pending, succeeded, strict=True) if not ok]
         return RunResult(elicited=len(pending) - len(failed), failed=failed)
 
-    def _forecaster(self, llms: LLMFactory | None) -> Forecaster:
+    def _forecaster(self, llms: LLMFactory | None, jev: Jev | None = None) -> Forecaster:
         """Artifacts borrowed from another LLM are only read, never generated."""
         config = self._config
         own_llms = None if config.artifacts_from else llms
-        return Forecaster(self._workspace, config.domain, config.artifacts_llm, own_llms)
+        return Forecaster(self._workspace, config.domain, config.artifacts_llm, own_llms, jev)
+
+    def _forecasting_jev(self) -> Jev | None:
+        model = self._method.forecasting_jev
+        return self._jevs(model) if model else None
 
     def _plan_all_problems(self, beliefs: StateBeliefs | None) -> dict[str, Any]:
         """Plans every problem of the domain in canonical order, whatever the selection, so that
@@ -117,7 +129,7 @@ class ExperimentRunner:
     ) -> bool:
         try:
             record = await self._method.elicit(problem, plan, llm, prompts)
-        except (InvalidAnswerError, APIError) as error:
+        except (InvalidAnswerError, APIError, TypeSafeError) as error:
             logger.error("%s left unfinished: %s", problem.id, error)
             return False
         finally:

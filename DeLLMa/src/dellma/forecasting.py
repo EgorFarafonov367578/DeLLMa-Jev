@@ -2,6 +2,7 @@
 the LLM's summary of the report (agriculture context) and its forecast of the state variables.
 """
 
+import re
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +13,7 @@ from dellma.answers import report_summary_answer, state_beliefs_answer
 from dellma.beliefs import StateBeliefs
 from dellma.context import ContextSource, ReportSummary, UsdaReportConfig, build_context_source
 from dellma.domain import Domain, DomainConfig
+from dellma.jev import Jev
 from dellma.llm import AnswerSource, InvalidAnswerError, LLMFactory, Prompt
 from dellma.prompting import PromptBuilder, report_summary_prompt
 from dellma.transcript import Transcript
@@ -47,14 +49,18 @@ class ArtifactStore:
     def beliefs_path(self) -> Path:
         return self.directory / "state_beliefs.json"
 
+    def jev_beliefs_path(self, jev_model: str) -> Path:
+        """`typesafe/jev-1.13` -> state_beliefs.typesafe_jev-1.13.json"""
+        return self.directory / f"state_beliefs.{re.sub(r'[^\w.-]', '_', jev_model)}.json"
+
     def transcript(self) -> Transcript:
         return Transcript(self.directory / "transcript.jsonl")
 
     def load_summary(self) -> ReportSummary | None:
         return _load(self.summary_path, ReportSummary)
 
-    def load_beliefs(self) -> StateBeliefs | None:
-        return _load(self.beliefs_path, StateBeliefs)
+    def load_beliefs(self, path: Path | None = None) -> StateBeliefs | None:
+        return _load(path or self.beliefs_path, StateBeliefs)
 
     def save(self, path: Path, artifact: BaseModel) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)
@@ -63,7 +69,8 @@ class ArtifactStore:
 
 class Forecaster:
     """Loads the artifacts of `llm` and asks it only for the missing ones. Without `llms`
-    nothing is generated (e.g. when an experiment borrows the forecast of another LLM)."""
+    nothing is generated (e.g. when an experiment borrows the forecast of another LLM).
+    With `jev`, the probabilities of the forecast's values come from Jev."""
 
     def __init__(
         self,
@@ -71,6 +78,7 @@ class Forecaster:
         domain: DomainConfig,
         llm: str,
         llms: LLMFactory | None = None,
+        jev: Jev | None = None,
     ):
         self._workspace = workspace
         self._domain = Domain(domain)
@@ -78,10 +86,14 @@ class Forecaster:
         self._store = ArtifactStore.of(workspace, domain.name, llm)
         self._llms = llms
         self._llm: AnswerSource | None = None
+        self._jev = jev
 
-    def missing(self, *, with_beliefs: bool) -> list[Path]:
+    def missing(self, *, with_beliefs: bool, jev_model: str | None = None) -> list[Path]:
         needed = [self._store.summary_path] if self._needs_summary else []
-        needed += [self._store.beliefs_path] if with_beliefs else []
+        if with_beliefs:
+            needed.append(self._store.beliefs_path)
+        if with_beliefs and jev_model:
+            needed.append(self._store.jev_beliefs_path(jev_model))
         return [path for path in needed if not path.exists()]
 
     async def forecast(self, *, with_beliefs: bool) -> Forecast:
@@ -89,6 +101,8 @@ class Forecaster:
         beliefs = None
         if with_beliefs:
             beliefs = self._store.load_beliefs() or await self._generate_beliefs(context)
+        if beliefs is not None and self._jev is not None:
+            beliefs = await self._jev_beliefs(context, beliefs)
         return Forecast(context, beliefs)
 
     @property
@@ -127,6 +141,18 @@ class Forecaster:
         beliefs = StateBeliefs(answer.model_dump(by_alias=True))
         self._store.save(self._store.beliefs_path, beliefs)
         return beliefs
+
+    async def _jev_beliefs(self, context: ContextSource, beliefs: StateBeliefs) -> StateBeliefs:
+        assert self._jev is not None
+        path = self._store.jev_beliefs_path(self._jev.model)
+        if cached := self._store.load_beliefs(path):
+            return cached
+        problem = self._domain.full_problem()
+        probabilities = await self._jev.state_probabilities(
+            context.render(problem.products), problem.state_variables, beliefs
+        )
+        self._store.save(path, probabilities)
+        return probabilities
 
     async def _ask_with_rising_temperature(
         self, prompt: Prompt, answer_type: type[BaseModel]

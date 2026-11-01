@@ -21,12 +21,14 @@ BELIEF_SCORES: dict[Belief, int] = {
 }
 
 State = dict[str, str]
+Likelihood = Belief | float
+"""A verbal belief of the LLM, or a probability given by Jev."""
 
 
-class StateBeliefs(RootModel[dict[str, dict[str, Belief]]]):
-    """The LLM's verbal forecast: state variable -> plausible value -> belief."""
+class StateBeliefs(RootModel[dict[str, dict[str, Likelihood]]]):
+    """The forecast: state variable -> plausible value -> likelihood."""
 
-    def for_variables(self, variables: Iterable[str]) -> dict[str, dict[str, Belief]]:
+    def for_variables(self, variables: Iterable[str]) -> dict[str, dict[str, Likelihood]]:
         return {variable: self.root[variable] for variable in variables}
 
 
@@ -36,12 +38,10 @@ class Marginal:
     probabilities: tuple[float, ...]
 
     @classmethod
-    def from_beliefs(cls, beliefs: dict[str, Belief]) -> "Marginal":
-        total = sum(BELIEF_SCORES[belief] for belief in beliefs.values())
-        return cls(
-            values=tuple(beliefs),
-            probabilities=tuple(BELIEF_SCORES[belief] / total for belief in beliefs.values()),
-        )
+    def from_beliefs(cls, beliefs: dict[str, Likelihood]) -> "Marginal":
+        weights = [_weight(likelihood) for likelihood in beliefs.values()]
+        total = sum(weights)
+        return cls(values=tuple(beliefs), probabilities=tuple(w / total for w in weights))
 
 
 class BeliefDistribution:
@@ -67,3 +67,7 @@ class BeliefDistribution:
             variable: marginal.values[rng.choice(len(marginal.values), p=marginal.probabilities)]
             for variable, marginal in self._marginals.items()
         }
+
+
+def _weight(likelihood: Likelihood) -> float:
+    return BELIEF_SCORES[likelihood] if isinstance(likelihood, str) else likelihood

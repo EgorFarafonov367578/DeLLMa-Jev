@@ -1,0 +1,14 @@
+# `dellma`, but Jev (via routerai) scores every state-action pair of a minibatch on a
+# "very bad ... very good" rubric instead of the LLM ranking them; the pairs are then ordered by
+# score and aggregated as usual. The forecast is still the LLM's.
+kind: dellma
+forecasting: {kind: llm}
+sampling:
+  kind: per_action
+  samples_per_action: 64
+  minibatch_size: 32
+  overlap: 0.25
+utility: {kind: jev, model: typesafe/jev-1.13}
+aggregations:
+  pairs: {comparisons: rank2pairs, alpha: 2.0e-3}
+  top1: {comparisons: one_vs_all, alpha: 1.0e-3}

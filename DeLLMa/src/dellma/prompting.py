@@ -41,6 +41,16 @@ class PromptBuilder:
             ),
         )
 
+    def problem_statement(self, problem: DecisionProblem) -> str:
+        """Context, goal and actions: what Jev sees when it scores state-action pairs."""
+        return SECTION_BREAK.join(self._problem_sections(problem))
+
+    def jev_decision_question(self) -> str:
+        return render("jev_decision.j2")
+
+    def jev_pair_utility(self, problem: DecisionProblem, sample: StateActionSample) -> str:
+        return render("jev_pair_utility.j2", sample=sample, action=problem.actions[sample.action])
+
     def cot_factors(self, problem: DecisionProblem) -> Prompt:
         return self._chain_step(problem, render("cot_factors.j2"))
 
@@ -85,7 +95,7 @@ class PromptBuilder:
         ]
 
     def _chain_step(self, problem: DecisionProblem, step: str) -> Prompt:
-        preamble = SECTION_BREAK.join(self._problem_sections(problem)) + SECTION_BREAK
+        preamble = self.problem_statement(problem) + SECTION_BREAK
         return self._prompt(preamble + step)
 
     def _direct_question(self, problem: DecisionProblem) -> str:

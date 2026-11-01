@@ -1,0 +1,52 @@
+"""Zero-shot with Jev instead of an LLM: Jev reads the problem (context, goal, actions) and gives
+the probability of each action in one `choice` question; the most probable action is chosen."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+from dellma.jev import JevFactory
+from dellma.llm import AnswerSource
+from dellma.methods.base import SINGLE_VARIANT, Decision, Method
+from dellma.problem import DecisionProblem
+from dellma.prompting import PromptBuilder
+
+
+class JevZeroShotConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["jev_zero_shot"] = "jev_zero_shot"
+    model: str
+    """A routerai decisions model, e.g. typesafe/jev-1.13."""
+
+
+class JevZeroShotRecord(BaseModel):
+    probabilities: list[float]
+    """Jev's probability of each action, in action order."""
+
+
+class JevZeroShot(Method[None, JevZeroShotRecord]):
+    record_type = JevZeroShotRecord
+
+    def __init__(self, config: JevZeroShotConfig, jevs: JevFactory | None = None):
+        self.config = config
+        self._jev = jevs(config.model) if jevs else None
+
+    async def elicit(
+        self, problem: DecisionProblem, plan: None, llm: AnswerSource, prompts: PromptBuilder
+    ) -> JevZeroShotRecord:
+        if self._jev is None:
+            raise ValueError("Jev zero-shot needs a Jev client")
+        labels = [action.label for action in problem.actions]
+        probabilities = await self._jev.choice(
+            prompts.problem_statement(problem), prompts.jev_decision_question(), labels
+        )
+        return JevZeroShotRecord(probabilities=[probabilities[label] for label in labels])
+
+    def decide(self, problem: DecisionProblem, record: JevZeroShotRecord) -> dict[str, Decision]:
+        probabilities = record.probabilities
+        best = max(range(problem.size), key=probabilities.__getitem__)
+        return {SINGLE_VARIANT: Decision(best, tuple(probabilities))}
+
+    def planned_calls(self, problem: DecisionProblem) -> int:
+        return 1

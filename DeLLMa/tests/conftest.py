@@ -1,15 +1,18 @@
 import asyncio
+import json
 import re
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, get_args
 
+import httpx2
 import pytest
 from pydantic import BaseModel
 
 from dellma.answers import DecisionAnswer, FreeformAnswer, RankingAnswer
 from dellma.config import ExperimentConfig, ExperimentSpec
 from dellma.forecasting import Forecast, Forecaster
+from dellma.jev import Jev
 from dellma.llm import Prompt
 from dellma.workspace import Workspace
 
@@ -87,4 +90,45 @@ def plausible_answer(call_id: str, prompt: Prompt, answer_type: type[BaseModel])
         return {name: ["demand"] if name == "factors" else f"about {name}" for name in fields}
     return {
         name: {"low": "likely", "same": "somewhat likely", "high": "unlikely"} for name in fields
+    }
+
+
+class FakeJevServer:
+    """routerai's decisions API: a choice is certain of its first option; a score is the number
+    of the action the question mentions ("... Action 2. avocado ..." scores 2)."""
+
+    def __init__(self):
+        self.requests: list[dict[str, Any]] = []
+
+    def client(self, model: str) -> Jev:
+        return Jev(model, Path("missing.env"), httpx2.MockTransport(self.handle))
+
+    def handle(self, request: httpx2.Request) -> httpx2.Response:
+        assert str(request.url) == "https://routerai.ru/api/v1/systemone"
+        body = json.loads(request.content)
+        self.requests.append(body)
+        answers = {name: _fake_answer(question) for name, question in body["questions"].items()}
+        usage = {"input_tokens": 1, "output_tokens": 0}
+        return httpx2.Response(
+            200, json={"model": body["model"], "answers": answers, "usage": usage}
+        )
+
+
+def _fake_answer(question: dict[str, Any]) -> dict[str, Any]:
+    options = list(question["criteria"])
+    if question["type"] == "choice":
+        probabilities = {option: float(index == 0) for index, option in enumerate(options)}
+        return {
+            "type": "choice",
+            "choice": options[0],
+            "confidence": 1.0,
+            "probabilities": probabilities,
+        }
+    action = int(re.search(r"Action (\d+)\.", question["instructions"])[1])
+    return {
+        "type": "score",
+        "score": float(action),
+        "confidence": 1.0,
+        "legend": dict(enumerate(options)),
+        "probabilities": {index: 1.0 / len(options) for index in range(len(options))},
     }

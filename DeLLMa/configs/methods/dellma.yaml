@@ -1,12 +1,15 @@
 # DeLLMa-Pairs and DeLLMa-Top1 (paper §4: 64 samples per action, minibatches of 32,
 # 25% overlap for Agriculture). Both variants are scored from the same LLM rankings.
+# Each step can use Jev instead of the LLM: `kind: jev, model: typesafe/jev-1.13`
+# (see dellma-jev-forecasting, dellma-jev-utility).
 kind: dellma
-temperature: 0.0
+forecasting: {kind: llm}                  # step 2: probabilities of the state values
 sampling:
   kind: per_action
   samples_per_action: 64
   minibatch_size: 32
   overlap: 0.25
-aggregations:
+utility: {kind: llm, temperature: 0.0}    # step 3: who orders the pairs of each minibatch
+aggregations:                             # step 4: Bradley-Terry fit of the orders
   pairs: {comparisons: rank2pairs, alpha: 2.0e-3}
   top1: {comparisons: one_vs_all, alpha: 1.0e-3}
