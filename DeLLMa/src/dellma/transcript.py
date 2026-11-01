@@ -1,11 +1,12 @@
-"""Append-only JSONL log of LLM calls. Answered calls double as a cache, so runs can resume."""
+"""Append-only JSONL log of LLM and Jev calls. Answered calls double as a cache, so runs can
+resume and nothing is paid for twice."""
 
 import logging
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Self
 
-from pydantic import BaseModel, JsonValue, ValidationError
+from pydantic import BaseModel, JsonValue, TypeAdapter, ValidationError
 
 logger = logging.getLogger(__name__)
 
@@ -36,12 +37,9 @@ class Usage(BaseModel):
         )
 
 
-class TranscriptEntry(BaseModel):
+class _Call(BaseModel):
     call_id: str
     model: str
-    system: str
-    prompt: str
-    temperature: float
     answer: JsonValue = None
     error: str | None = None
     usage: Usage
@@ -50,6 +48,21 @@ class TranscriptEntry(BaseModel):
     @property
     def answered(self) -> bool:
         return self.error is None
+
+
+class LLMEntry(_Call):
+    system: str
+    prompt: str
+    temperature: float
+
+
+class JevEntry(_Call):
+    state: str
+    questions: dict[str, JsonValue]
+
+
+type TranscriptEntry = LLMEntry | JevEntry
+_ENTRY: TypeAdapter[TranscriptEntry] = TypeAdapter(TranscriptEntry)
 
 
 class Transcript:
@@ -84,7 +97,7 @@ class Transcript:
         entries = []
         for number, line in enumerate(self._path.read_text().splitlines(), start=1):
             try:
-                entries.append(TranscriptEntry.model_validate_json(line))
+                entries.append(_ENTRY.validate_json(line))
             except ValidationError:
                 logger.warning(
                     "%s:%d is not a valid entry (interrupted write?); ignoring it",

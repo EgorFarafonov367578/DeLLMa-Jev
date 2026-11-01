@@ -13,7 +13,7 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 
-from dellma.config import ExperimentSpec, load_domain, load_llm
+from dellma.config import ExperimentSpec, MissingJevError, load_domain, load_llm
 from dellma.domain import DomainConfig
 from dellma.evaluation import RunEvaluation, evaluate_run
 from dellma.forecasting import Forecaster, MissingArtifactError
@@ -35,6 +35,7 @@ console = Console()
 USER_ERRORS = (
     MissingApiKeyError,
     MissingArtifactError,
+    MissingJevError,
     PresetNotFoundError,
     RunConfigMismatchError,
     TranscriptMismatchError,
@@ -75,6 +76,10 @@ def run(
     methods: Annotated[
         list[str], typer.Option("--method", "-m", help="Preset in configs/methods; repeatable.")
     ],
+    jev: Annotated[
+        str | None,
+        typer.Option("--jev", "-j", help="Preset in configs/jevs, for the methods that ask Jev."),
+    ] = None,
     name: Annotated[str | None, typer.Option(help="Run name (default: the method).")] = None,
     sizes: Annotated[
         str | None, typer.Option(help="Only problems with these numbers of actions, e.g. 2,3.")
@@ -92,7 +97,7 @@ def run(
     workspace: Workspace = context.obj
     selection = ProblemSelection(_parse_sizes(sizes), limit)
     with _reporting_user_errors():
-        specs = [ExperimentSpec(domain, llm, m, artifacts_from) for m in methods]
+        specs = [ExperimentSpec(domain, llm, m, artifacts_from, jev) for m in methods]
         runners = [_runner(workspace, spec, name, selection) for spec in specs]
         if dry_run:
             for runner in runners:

@@ -12,12 +12,14 @@ from pydantic import BaseModel
 from dellma.answers import DecisionAnswer, FreeformAnswer, RankingAnswer
 from dellma.config import ExperimentConfig, ExperimentSpec
 from dellma.forecasting import Forecast, Forecaster
-from dellma.jev import Jev
+from dellma.jev import Jev, JevConfig
 from dellma.llm import Prompt
+from dellma.transcript import Transcript
 from dellma.workspace import Workspace
 
 PROJECT_ROOT = Path(__file__).parents[1]
 FIXTURES = Path(__file__).parent / "fixtures"
+TEST_JEV = JevConfig(name="jev-test", model="typesafe/jev-test")
 
 
 @pytest.fixture(scope="session")
@@ -100,8 +102,8 @@ class FakeJevServer:
     def __init__(self):
         self.requests: list[dict[str, Any]] = []
 
-    def client(self, model: str) -> Jev:
-        return Jev(model, Path("missing.env"), httpx2.MockTransport(self.handle))
+    def client(self, config: JevConfig, transcript: Transcript) -> Jev:
+        return Jev(config, transcript, Path("missing.env"), httpx2.MockTransport(self.handle))
 
     def handle(self, request: httpx2.Request) -> httpx2.Response:
         assert str(request.url) == "https://routerai.ru/api/v1/systemone"

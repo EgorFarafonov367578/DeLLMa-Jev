@@ -1,14 +1,14 @@
 # `dellma` with Jev (via routerai) in both steps: Jev gives the probabilities of the state values
 # (the LLM still enumerates them) and scores every state-action pair of a minibatch instead of
-# the LLM ranking them. The Jev version is pinned.
+# the LLM ranking them. The Jev model is chosen with --jev (configs/jevs).
 kind: dellma
-forecasting: {kind: jev, model: typesafe/jev-1.13}
+forecasting: {kind: jev}
 sampling:
   kind: per_action
   samples_per_action: 64
   minibatch_size: 32
   overlap: 0.25
-utility: {kind: jev, model: typesafe/jev-1.13}
+utility: {kind: jev}
 aggregations:
   pairs: {comparisons: rank2pairs, alpha: 2.0e-3}
   top1: {comparisons: one_vs_all, alpha: 1.0e-3}

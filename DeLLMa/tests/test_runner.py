@@ -5,7 +5,7 @@ import asyncio
 import numpy as np
 import pytest
 
-from dellma.config import ExperimentSpec
+from dellma.config import ExperimentSpec, MissingJevError
 from dellma.domain import Domain
 from dellma.evaluation import evaluate_run
 from dellma.forecasting import MissingArtifactError
@@ -21,9 +21,15 @@ from .conftest import FakeJevServer, FakeLLM, compose, load_forecast, plausible_
 
 
 def run_experiment(
-    workspace, method, selection=ProblemSelection(), llm=None, artifacts_from=None, jevs=None
+    workspace,
+    method,
+    selection=ProblemSelection(),
+    llm=None,
+    artifacts_from=None,
+    jevs=None,
+    jev=None,
 ):
-    spec = ExperimentSpec("agriculture-2021", "qwen3.7-flash", method, artifacts_from)
+    spec = ExperimentSpec("agriculture-2021", "qwen3.7-flash", method, artifacts_from, jev)
     config = spec.compose(workspace)
     run = RunDirectory.of(workspace, config, spec.method)
     llm = llm or FakeLLM()
@@ -95,7 +101,7 @@ def test_jev_can_order_the_pairs_instead_of_the_llm(scratch, monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "test-key")
     jev = FakeJevServer()
     run, result, llm = run_experiment(
-        scratch, "dellma-jev-utility", ProblemSelection(limit=1), jevs=jev.client
+        scratch, "dellma-jev-utility", ProblemSelection(limit=1), jevs=jev.client, jev="jev-1.13"
     )
     assert result.elicited == 1
     assert llm.calls == []
@@ -117,7 +123,7 @@ def test_jev_zero_shot_picks_the_most_probable_action(scratch, monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "test-key")
     jev = FakeJevServer()
     run, result, llm = run_experiment(
-        scratch, "jev-zero-shot", ProblemSelection(limit=3), jevs=jev.client
+        scratch, "jev-zero-shot", ProblemSelection(limit=3), jevs=jev.client, jev="jev-1.13"
     )
     assert result.elicited == 3
     assert llm.calls == []
@@ -133,6 +139,37 @@ def test_jev_zero_shot_picks_the_most_probable_action(scratch, monkeypatch):
 
     (variant,) = evaluate_run(scratch, run).variants
     assert [outcome.chosen for outcome in variant.outcomes] == [0, 0, 0]
+
+
+def test_jev_calls_are_replayed_from_the_transcript(scratch, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    jev = FakeJevServer()
+    run, _, _ = run_experiment(
+        scratch, "jev-zero-shot", ProblemSelection(limit=2), jevs=jev.client, jev="jev-1.13"
+    )
+    (run.path / "problems" / "apple-grape.json").unlink()
+    run_experiment(
+        scratch, "jev-zero-shot", ProblemSelection(limit=2), jevs=jev.client, jev="jev-1.13"
+    )
+    assert len(jev.requests) == 2
+    assert run.has_record("apple-grape")
+    assert evaluate_run(scratch, run).usage.calls == 2
+
+
+def test_each_jev_gets_its_own_run_directory(scratch):
+    def directory(jev):
+        config = ExperimentSpec("agriculture-2021", "qwen3.7-flash", "jev-zero-shot", jev=jev)
+        return RunDirectory.of(scratch, config.compose(scratch), "jev-zero-shot").path
+
+    assert (
+        directory("jev-1.13")
+        == scratch.runs_dir / "agriculture-2021/qwen3.7-flash/jev-1.13/jev-zero-shot"
+    )
+    assert directory("jev-1.14").parent.name == "jev-1.14"
+    with pytest.raises(MissingJevError, match=r"jev-1\.13, jev-1\.14"):
+        directory(None)
+    zero_shot = ExperimentSpec("agriculture-2021", "qwen3.7-flash", "zero-shot", jev="jev-1.13")
+    assert zero_shot.compose(scratch).jev is None
 
 
 def test_jev_scores_rank_pairs_by_descending_score():

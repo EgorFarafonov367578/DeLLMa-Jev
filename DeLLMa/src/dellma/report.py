@@ -57,7 +57,8 @@ def _rows(evaluations: Sequence[RunEvaluation]) -> list[list[str]]:
 
 
 def _variant_row(evaluation: RunEvaluation, variant: VariantEvaluation, sizes: list[int]):
-    name = f"{evaluation.llm} · {evaluation.run}"
+    jev = f" · {evaluation.jev}" if evaluation.jev else ""
+    name = f"{evaluation.llm}{jev} · {evaluation.run}"
     if variant.variant != SINGLE_VARIANT:
         name += f"/{variant.variant}"
     by_size = [

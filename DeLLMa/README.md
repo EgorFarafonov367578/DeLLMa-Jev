@@ -42,6 +42,7 @@ problems and logged calls are not asked again.
 | `dellma run -d D -l L -m M [-m M2 ...]` | run (or resume) methods; `--dry-run` prints how many LLM calls are needed |
 | `dellma run ... --sizes 2,3` / `--limit 56` | only some problems; samples stay the same as in the full run, so runs can be extended |
 | `dellma run ... --artifacts-from gpt-4-1106-preview` | use another LLM's report summary and state forecast |
+| `dellma run ... -j jev-1.13` | the Jev model for the methods that ask Jev (preset in `configs/jevs/`) |
 | `dellma evaluate RUN` | score again from the saved answers and the run's own config, without LLM calls |
 | `dellma report RUN_OR_FOLDER ... [--markdown]` | results table (from saved metrics when up to date) |
 | `dellma forecast -d D -l L` | steps 1–2 only: report summary and state forecast |
@@ -49,7 +50,8 @@ problems and logged calls are not asked again.
 
 ## Configuration
 
-An experiment is a domain, an LLM and a method — presets in `configs/` — plus a seed:
+An experiment is a domain, an LLM, a method and, for methods that ask Jev, a Jev — presets in
+`configs/` — plus a seed:
 
 - `configs/domains/` — products, budget, prompts' goal and system message, state variables,
   context source (`usda_report` | `price_history`) and ground truth
@@ -66,16 +68,17 @@ An experiment is a domain, an LLM and a method — presets in `configs/` — plu
   forecasting: {kind: llm}                # step 2: probabilities of the state values
   utility: {kind: llm, temperature: 0.0}  # step 3: who orders the pairs of each minibatch
   ```
-  `kind: jev, model: typesafe/jev-1.13` hands a step to Jev (TypeSafe AI via routerai's
-  decisions API, `jev.py`, the `typesafe-sdk` package, the same `LLM_API_KEY`; any routerai
-  decisions model works, e.g. `cloudflare/clef`):
+  `kind: jev` hands a step to Jev (TypeSafe AI via routerai's decisions API, `jev.py`, the
+  `typesafe-sdk` package, the same `LLM_API_KEY`). Which Jev is chosen with `-j`, like the LLM
+  with `-l`: `configs/jevs/` has `jev-1.13` and `jev-1.14` (`name`, `model`); any routerai
+  decisions model works, e.g. `cloudflare/clef`. Runs that ask Jev live in
+  `runs/<domain>/<llm>/<jev>/<method>/`, so runs of different Jev models never mix:
   - `dellma-jev-forecasting`: the LLM still enumerates the values; Jev answers one `choice`
-    question per variable. Cached as `artifacts/<domain>/<llm>/state_beliefs.typesafe_jev-1.13.json`
-    and shown as numbers in the ranking prompts.
+    question per variable. Stored as `artifacts/<domain>/<llm>/state_beliefs.<jev>.json` and
+    shown as numbers in the ranking prompts.
   - `dellma-jev-utility`: Jev scores every pair of a minibatch on a `very bad … very good` rubric
     (one request per minibatch, the problem statement as its `state`); the pairs are ordered by
-    score and aggregated into Pairs / Top1 as usual. Jev calls are not in `transcript.jsonl`, so
-    reports show no cost for them.
+    score and aggregated into Pairs / Top1 as usual.
   - `dellma-jev-full`: both steps by Jev; the LLM only enumerates the state values (and writes the
     report summary).
 
@@ -83,6 +86,10 @@ An experiment is a domain, an LLM and a method — presets in `configs/` — plu
   actions) and one `choice` question over the action labels; the most probable action is chosen,
   and the probabilities are the decision's utilities (ties show in the report). The LLM of `-l` is
   only used for its report summary in the context.
+
+  Jev calls are logged in `transcript.jsonl` and replayed from it by call id, like LLM calls.
+  Their cost is 0 in reports: `typesafe-sdk` returns only their tokens.
+
   Other settings (sample sizes, overlap, Bradley–Terry alpha) are another preset file; the run
   directory is named after the preset.
 
@@ -101,10 +108,10 @@ transport errors are retried by the SDK.
 ## Run directory
 
 ```
-runs/<domain>/<llm>/<run>/
+runs/<domain>/<llm>/[<jev>/]<run>/
   config.yaml          resolved experiment config
   problems/<id>.json   samples, minibatches and LLM answers of each finished problem
-  transcript.jsonl     every LLM call with prompt, answer, tokens and cost (also the resume cache)
+  transcript.jsonl     every LLM and Jev call: request, answer, tokens, cost (also the resume cache)
   metrics.json         latest evaluation
 artifacts/<domain>/<llm>/report_summary.json, state_beliefs.json
 ```

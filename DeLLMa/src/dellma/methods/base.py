@@ -34,8 +34,8 @@ class Decision:
 class Method[PlanT, RecordT: BaseModel](ABC):
     record_type: type[RecordT]
     needs_beliefs = False
-    forecasting_jev: str | None = None
-    """The Jev model that gives the probabilities of the state values, if any."""
+    forecasts_with_jev = False
+    """Whether Jev gives the probabilities of the state values."""
 
     def plan(
         self, problem: DecisionProblem, beliefs: StateBeliefs | None, rng: np.random.RandomState

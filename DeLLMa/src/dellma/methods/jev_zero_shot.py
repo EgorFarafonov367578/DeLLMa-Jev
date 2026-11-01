@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from dellma.jev import JevFactory
+from dellma.jev import Jev
 from dellma.llm import AnswerSource
 from dellma.methods.base import SINGLE_VARIANT, Decision, Method
 from dellma.problem import DecisionProblem
@@ -16,8 +16,11 @@ class JevZeroShotConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     kind: Literal["jev_zero_shot"] = "jev_zero_shot"
-    model: str
-    """A routerai decisions model, e.g. typesafe/jev-1.13."""
+    """The Jev model is chosen with --jev."""
+
+    @property
+    def uses_jev(self) -> bool:
+        return True
 
 
 class JevZeroShotRecord(BaseModel):
@@ -28,9 +31,9 @@ class JevZeroShotRecord(BaseModel):
 class JevZeroShot(Method[None, JevZeroShotRecord]):
     record_type = JevZeroShotRecord
 
-    def __init__(self, config: JevZeroShotConfig, jevs: JevFactory | None = None):
+    def __init__(self, config: JevZeroShotConfig, jev: Jev | None = None):
         self.config = config
-        self._jev = jevs(config.model) if jevs else None
+        self._jev = jev
 
     async def elicit(
         self, problem: DecisionProblem, plan: None, llm: AnswerSource, prompts: PromptBuilder
@@ -39,7 +42,10 @@ class JevZeroShot(Method[None, JevZeroShotRecord]):
             raise ValueError("Jev zero-shot needs a Jev client")
         labels = [action.label for action in problem.actions]
         probabilities = await self._jev.choice(
-            prompts.problem_statement(problem), prompts.jev_decision_question(), labels
+            f"{problem.id}/choice",
+            prompts.problem_statement(problem),
+            prompts.jev_decision_question(),
+            labels,
         )
         return JevZeroShotRecord(probabilities=[probabilities[label] for label in labels])
 

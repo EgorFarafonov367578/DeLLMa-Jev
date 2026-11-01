@@ -66,6 +66,7 @@ class RunEvaluation(BaseModel):
     run: str
     domain: str
     llm: str
+    jev: str | None = None
     finished_problems: int
     total_problems: int
     variants: list[VariantEvaluation]
@@ -84,11 +85,12 @@ def evaluate_run(workspace: Workspace, run: RunDirectory) -> RunEvaluation:
         run=run.name,
         domain=config.domain.name,
         llm=config.llm.name,
+        jev=config.jev.name if config.jev else None,
         finished_problems=len(records),
         total_problems=len(problems),
         variants=[_variant(name, results) for name, results in outcomes.items()],
         diagnostics=_total_diagnostics(method.diagnostics(record) for record in records.values()),
-        usage=run.transcript().usage() if run.transcript_path.exists() else None,
+        usage=run.transcript.usage() if run.transcript_path.exists() else None,
     )
 
 

@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from dellma.answers import StructuredAnswer
-from dellma.transcript import Transcript, TranscriptEntry, Usage
+from dellma.transcript import LLMEntry, Transcript, TranscriptEntry, Usage
 
 logger = logging.getLogger(__name__)
 
@@ -227,7 +227,10 @@ class LLM:
     def _replay[T: BaseModel](
         self, entry: TranscriptEntry, prompt: Prompt, answer_type: type[T]
     ) -> T:
-        if (entry.system, entry.prompt) != (prompt.system, prompt.user):
+        if not isinstance(entry, LLMEntry) or (entry.system, entry.prompt) != (
+            prompt.system,
+            prompt.user,
+        ):
             raise TranscriptMismatchError(
                 f"{entry.call_id}: the logged prompt differs from the current one, so the run's "
                 "inputs (artifacts or prompt templates) have changed. Start a new run."
@@ -237,7 +240,7 @@ class LLM:
     def _log(self, call_id: str, prompt: Prompt, temperature: float, outcome: _Outcome) -> None:
         answer = outcome.answer
         self._transcript.append(
-            TranscriptEntry(
+            LLMEntry(
                 call_id=call_id,
                 model=self._config.model,
                 system=prompt.system,

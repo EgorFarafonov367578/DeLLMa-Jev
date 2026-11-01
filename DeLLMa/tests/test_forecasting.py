@@ -1,11 +1,13 @@
 import asyncio
+from functools import partial
 
 import pytest
 
 from dellma.domain import Domain
 from dellma.forecasting import ArtifactStore, Forecaster, MissingArtifactError
+from dellma.transcript import Transcript
 
-from .conftest import FakeJevServer, FakeLLM, compose
+from .conftest import TEST_JEV, FakeJevServer, FakeLLM, compose
 
 
 @pytest.fixture
@@ -40,9 +42,11 @@ def test_jev_gives_the_probabilities_of_the_llms_values(empty_artifacts, monkeyp
     monkeypatch.setenv("LLM_API_KEY", "test-key")
     config = compose(empty_artifacts)
     server = FakeJevServer()
-    jev = server.client("typesafe/jev-test")
-    forecaster = Forecaster(empty_artifacts, config.domain, config.llm.name, FakeLLM().factory, jev)
-    assert len(forecaster.missing(with_beliefs=True, jev_model="typesafe/jev-test")) == 3
+    jevs = partial(server.client, TEST_JEV)
+    forecaster = Forecaster(
+        empty_artifacts, config.domain, config.llm.name, FakeLLM().factory, jevs
+    )
+    assert len(forecaster.missing(with_beliefs=True, jev="jev-test")) == 3
 
     beliefs = asyncio.run(forecaster.forecast(with_beliefs=True)).beliefs
     verbal = ArtifactStore.of(empty_artifacts, config.domain.name, config.llm.name).load_beliefs()
@@ -56,8 +60,8 @@ def test_jev_gives_the_probabilities_of_the_llms_values(empty_artifacts, monkeyp
 
     asyncio.run(forecaster.forecast(with_beliefs=True))
     assert len(server.requests) == 1
-    assert forecaster.missing(with_beliefs=True, jev_model="typesafe/jev-test") == []
-    assert (
-        empty_artifacts.artifacts_dir(config.domain.name, config.llm.name)
-        / "state_beliefs.typesafe_jev-test.json"
-    ).exists()
+    assert forecaster.missing(with_beliefs=True, jev="jev-test") == []
+    artifacts = empty_artifacts.artifacts_dir(config.domain.name, config.llm.name)
+    assert (artifacts / "state_beliefs.jev-test.json").exists()
+    logged = Transcript(artifacts / "transcript.jsonl").answered("state-probabilities/jev-test")
+    assert logged.answer == beliefs.model_dump()

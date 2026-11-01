@@ -1,0 +1,3 @@
+# Versions are pinned: the ~typesafe/jev-latest alias moves to new versions.
+name: jev-1.14
+model: typesafe/jev-1.14

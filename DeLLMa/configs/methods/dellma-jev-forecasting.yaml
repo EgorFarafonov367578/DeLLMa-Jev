@@ -1,8 +1,8 @@
 # `dellma`, but the probabilities of the state values come from Jev (via routerai) instead of
 # the LLM's verbal beliefs; the LLM still enumerates the values and ranks the pairs.
-# The Jev version is pinned: the ~typesafe/jev-latest alias moves to new versions.
+# The Jev model is chosen with --jev (configs/jevs).
 kind: dellma
-forecasting: {kind: jev, model: typesafe/jev-1.13}
+forecasting: {kind: jev}
 sampling:
   kind: per_action
   samples_per_action: 64

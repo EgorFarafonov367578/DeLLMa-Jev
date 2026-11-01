@@ -1,15 +1,16 @@
-"""Experiment = domain + LLM + method (+ seed), composed from YAML presets in configs/."""
+"""Experiment = domain + LLM + method (+ Jev, + seed), composed from YAML presets in configs/."""
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, TypeAdapter, model_validator
 
 from dellma.domain import DomainConfig
+from dellma.jev import JevConfig
 from dellma.llm import LLMConfig
-from dellma.methods import MethodConfig
+from dellma.methods import MethodConfig, uses_jev
 from dellma.workspace import Workspace
 
 
@@ -19,6 +20,8 @@ class ExperimentConfig(BaseModel):
     domain: DomainConfig
     llm: LLMConfig
     method: MethodConfig
+    jev: JevConfig | None = None
+    """Only for methods that ask Jev."""
     seed: int = 0
     artifacts_from: str | None = None
     """Use the report summary and state forecast produced by another LLM (by its preset name)."""
@@ -26,6 +29,16 @@ class ExperimentConfig(BaseModel):
     @property
     def artifacts_llm(self) -> str:
         return self.artifacts_from or self.llm.name
+
+    @model_validator(mode="after")
+    def _jev_matches_the_method(self) -> Self:
+        if uses_jev(self.method) != (self.jev is not None):
+            raise ValueError("a Jev config is needed by, and only by, methods that ask Jev")
+        return self
+
+
+class MissingJevError(ValueError):
+    pass
 
 
 @dataclass(frozen=True)
@@ -36,6 +49,8 @@ class ExperimentSpec:
     llm: str
     method: str
     artifacts_from: str | None = None
+    jev: str | None = None
+    """Used only if the method asks Jev, so one Jev can be given for several methods."""
 
     def compose(self, workspace: Workspace) -> ExperimentConfig:
         raw: dict[str, Any] = {
@@ -43,9 +58,19 @@ class ExperimentSpec:
             "llm": read_preset(workspace, "llms", self.llm),
             "method": read_preset(workspace, "methods", self.method),
         }
+        if uses_jev(_METHOD.validate_python(raw["method"])):
+            if self.jev is None:
+                available = ", ".join(sorted(workspace.presets("jevs"))) or "none"
+                raise MissingJevError(
+                    f"{self.method} asks Jev; choose a Jev with --jev ({available})"
+                )
+            raw["jev"] = read_preset(workspace, "jevs", self.jev)
         if self.artifacts_from:
             raw["artifacts_from"] = self.artifacts_from
         return ExperimentConfig.model_validate(raw)
+
+
+_METHOD: TypeAdapter[MethodConfig] = TypeAdapter(MethodConfig)
 
 
 def load_domain(workspace: Workspace, name: str) -> DomainConfig:

@@ -1,7 +1,7 @@
 # DeLLMa-Pairs and DeLLMa-Top1 (paper §4: 64 samples per action, minibatches of 32,
 # 25% overlap for Agriculture). Both variants are scored from the same LLM rankings.
-# Each step can use Jev instead of the LLM: `kind: jev, model: typesafe/jev-1.13`
-# (see dellma-jev-forecasting, dellma-jev-utility).
+# Steps 2 and 3 can use Jev instead of the LLM: `kind: jev`, with the Jev model chosen by
+# --jev (see dellma-jev-forecasting, dellma-jev-utility, dellma-jev-full).
 kind: dellma
 forecasting: {kind: llm}                  # step 2: probabilities of the state values
 sampling:

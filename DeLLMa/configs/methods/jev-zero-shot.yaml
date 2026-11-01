@@ -1,5 +1,4 @@
 # Zero-shot with Jev instead of an LLM: Jev reads the problem (context, goal, actions) and gives
 # the probability of each action; the most probable one is chosen. The LLM (-l) only provides its
-# report summary, which is part of the context. The Jev version is pinned.
+# report summary, which is part of the context. The Jev model is chosen with --jev (configs/jevs).
 kind: jev_zero_shot
-model: typesafe/jev-1.13

@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from dellma.answers import RankingAnswer
 from dellma.beliefs import BeliefDistribution, StateBeliefs
-from dellma.jev import JevConfig, JevFactory
+from dellma.jev import Jev
 from dellma.llm import AnswerSource
 from dellma.methods.base import Decision, Method, gather_answers
 from dellma.methods.utility import AggregationConfig, decide_by_expected_utility, is_valid_ranking
@@ -40,6 +40,15 @@ class LLMForecasting(BaseModel):
     kind: Literal["llm"] = "llm"
 
 
+class JevForecasting(BaseModel):
+    """Jev gives the probabilities of the values the LLM enumerated (the Jev model is chosen
+    with --jev)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["jev"] = "jev"
+
+
 class LLMUtility(BaseModel):
     """The paper's step 3: the LLM ranks the pairs of each minibatch."""
 
@@ -49,19 +58,31 @@ class LLMUtility(BaseModel):
     temperature: float = 0.0
 
 
+class JevUtility(BaseModel):
+    """Jev scores each pair of a minibatch; the pairs are ordered by score."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["jev"] = "jev"
+
+
 class DeLLMaConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     kind: Literal["dellma"] = "dellma"
-    forecasting: Annotated[LLMForecasting | JevConfig, Field(discriminator="kind")] = (
+    forecasting: Annotated[LLMForecasting | JevForecasting, Field(discriminator="kind")] = (
         LLMForecasting()
     )
     """Where the probabilities of the state values come from; the values themselves are always
     enumerated by the LLM."""
     sampling: SamplingConfig = PerActionSampling()
-    utility: Annotated[LLMUtility | JevConfig, Field(discriminator="kind")] = LLMUtility()
+    utility: Annotated[LLMUtility | JevUtility, Field(discriminator="kind")] = LLMUtility()
     """Who orders the state-action pairs of each minibatch: the LLM, or Jev by scoring each pair."""
     aggregations: dict[str, AggregationConfig] = Field(min_length=1)
+
+    @property
+    def uses_jev(self) -> bool:
+        return isinstance(self.forecasting, JevForecasting) or isinstance(self.utility, JevUtility)
 
 
 class JevScores(BaseModel):
@@ -85,13 +106,10 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
     record_type = DeLLMaRecord
     needs_beliefs = True
 
-    def __init__(self, config: DeLLMaConfig, jevs: JevFactory | None = None):
+    def __init__(self, config: DeLLMaConfig, jev: Jev | None = None):
         self.config = config
-        if isinstance(config.forecasting, JevConfig):
-            self.forecasting_jev = config.forecasting.model
-        self._utility_jev = (
-            jevs(config.utility.model) if jevs and isinstance(config.utility, JevConfig) else None
-        )
+        self.forecasts_with_jev = isinstance(config.forecasting, JevForecasting)
+        self._jev = jev
 
     def plan(
         self, problem: DecisionProblem, beliefs: StateBeliefs | None, rng: np.random.RandomState
@@ -120,9 +138,10 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
                     )
                     for index, batch in enumerate(batches)
                 )
-            case JevConfig():
+            case JevUtility():
                 rankings = await gather_answers(
-                    self._jev_scores(problem, batch, prompts) for batch in batches
+                    self._jev_scores(f"{problem.id}/score-{index}", problem, batch, prompts)
+                    for index, batch in enumerate(batches)
                 )
         return DeLLMaRecord(plan=plan, rankings=list(rankings))
 
@@ -137,11 +156,16 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
         }
 
     async def _jev_scores(
-        self, problem: DecisionProblem, batch: list[StateActionSample], prompts: PromptBuilder
+        self,
+        call_id: str,
+        problem: DecisionProblem,
+        batch: list[StateActionSample],
+        prompts: PromptBuilder,
     ) -> JevScores:
-        if self._utility_jev is None:
+        if self._jev is None:
             raise ValueError("This DeLLMa method scores pairs with Jev, but got no Jev client")
-        scores = await self._utility_jev.scores(
+        scores = await self._jev.scores(
+            call_id,
             prompts.problem_statement(problem),
             [prompts.jev_pair_utility(problem, sample) for sample in batch],
             UTILITY_LEVELS,

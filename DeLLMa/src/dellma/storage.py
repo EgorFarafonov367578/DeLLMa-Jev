@@ -2,10 +2,11 @@
 
 config.yaml         the resolved experiment config
 problems/<id>.json  one record per fully elicited decision problem
-transcript.jsonl    every LLM call: prompt, answer, usage (also the resume cache)
+transcript.jsonl    every LLM and Jev call: request, answer, usage (also the resume cache)
 metrics.json        the latest evaluation
 """
 
+from functools import cached_property
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -25,8 +26,12 @@ class RunDirectory:
 
     @classmethod
     def of(cls, workspace: Workspace, config: ExperimentConfig, name: str) -> "RunDirectory":
-        """The default location: runs/<domain>/<llm>/<name>."""
-        return cls(workspace.runs_dir / config.domain.name / config.llm.name / name)
+        """The default location: runs/<domain>/<llm>/<name>, or runs/<domain>/<llm>/<jev>/<name>
+        for methods that ask Jev."""
+        directory = workspace.runs_dir / config.domain.name / config.llm.name
+        if config.jev is not None:
+            directory /= config.jev.name
+        return cls(directory / name)
 
     @property
     def name(self) -> str:
@@ -70,7 +75,9 @@ class RunDirectory:
         files = [self._config_path, self.transcript_path, *self._records_dir.glob("*.json")]
         return any(path.exists() and path.stat().st_mtime > timestamp for path in files)
 
+    @cached_property
     def transcript(self) -> Transcript:
+        """One instance, shared by the LLM and Jev of a run."""
         return Transcript(self.transcript_path)
 
     def has_record(self, problem_id: str) -> bool:
