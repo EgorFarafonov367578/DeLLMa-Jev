@@ -8,7 +8,14 @@ import openai
 import pytest
 
 from dellma.answers import DecisionAnswer, FreeformAnswer, RankingAnswer
-from dellma.llm import LLM, InvalidAnswerError, LLMConfig, Prompt, TranscriptMismatchError
+from dellma.llm import (
+    LLM,
+    InvalidAnswerError,
+    LLMConfig,
+    Prompt,
+    ProviderError,
+    TranscriptMismatchError,
+)
 from dellma.problem import Action, Product
 from dellma.transcript import Transcript
 
@@ -26,6 +33,11 @@ def completion(content: str | None, *, cost: float = 0.5, finish: str = "stop", 
         "choices": [{"index": 0, "finish_reason": finish, "message": message}] if choices else None,
         "usage": {"prompt_tokens": 100, "completion_tokens": 10, "total_tokens": 110, "cost": cost},
     }
+
+
+def provider_error(code: int, message: str) -> dict:
+    """How routerai reports an upstream error: in the body of a 200 response."""
+    return {"error": {"message": message, "code": code, "metadata": {"provider_name": "Baidu"}}}
 
 
 class FakeServer:
@@ -76,6 +88,8 @@ def test_answers_with_model_chosen_keys_use_json_mode(transcript):
     answer = ask(server.llm(transcript), answer_type=FreeformAnswer)
     assert answer.root == {"drought": "likely"}
     assert server.requests[0]["response_format"] == {"type": "json_object"}
+    assert server.requests[0]["messages"][1]["content"] == PROMPT.user + "<json>"
+    assert transcript.answered("p/rank-0").prompt == PROMPT.user
 
 
 def test_json_object_fallback_still_validates(transcript):
@@ -105,6 +119,26 @@ def test_invalid_answers_are_asked_again_and_their_cost_counted(transcript):
     assert transcript.answered("p/rank-0") is None
     assert transcript.usage().calls == 3
     assert transcript.usage().cost == pytest.approx(0.6)
+
+
+def test_an_overloaded_provider_is_waited_out(transcript, monkeypatch):
+    monkeypatch.setattr("dellma.llm.BUSY_RETRY_DELAYS_S", (0, 0))
+    busy = provider_error(503, "temporarily rate-limited upstream")
+    server = FakeServer(busy, busy, completion(json.dumps(RANKING)))
+    assert ask(server.llm(transcript)) == RankingAnswer.model_validate(RANKING)
+    assert len(server.requests) == 3
+    assert transcript.answered("p/rank-0").usage.calls == 1
+
+
+def test_provider_errors_are_reported_with_the_providers_message(transcript, monkeypatch):
+    monkeypatch.setattr("dellma.llm.BUSY_RETRY_DELAYS_S", (0,))
+    busy = provider_error(503, "temporarily rate-limited upstream")
+    with pytest.raises(ProviderError, match="Baidu: temporarily rate-limited upstream"):
+        ask(FakeServer(busy, busy).llm(transcript))
+    refused = FakeServer(provider_error(400, "messages must contain the word json"))
+    with pytest.raises(ProviderError, match="must contain the word json"):
+        ask(refused.llm(transcript))
+    assert len(refused.requests) == 1
 
 
 def test_a_valid_retry_is_logged_with_the_cost_of_all_attempts(transcript):

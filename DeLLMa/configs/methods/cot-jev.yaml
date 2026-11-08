@@ -1,0 +1,6 @@
+# Chain of thought with Jev deciding: the LLM reasons through the first two `cot` steps (the
+# unknown factors, then the likelihoods of their values), told not to decide, with the factors
+# in a strict schema; Jev reads the problem and that reasoning and gives the probability of each
+# action (the question of `jev-zero-shot`). The Jev model is chosen with --jev (configs/jevs).
+kind: cot_jev
+temperature: 0.5

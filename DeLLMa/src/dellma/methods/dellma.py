@@ -139,8 +139,11 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
                     for index, batch in enumerate(batches)
                 )
             case JevUtility():
+                statement = prompts.problem_statement(problem)
                 rankings = await gather_answers(
-                    self._jev_scores(f"{problem.id}/score-{index}", problem, batch, prompts)
+                    self._jev_scores(
+                        f"{problem.id}/score-{index}", statement, problem, batch, prompts
+                    )
                     for index, batch in enumerate(batches)
                 )
         return DeLLMaRecord(plan=plan, rankings=list(rankings))
@@ -158,15 +161,17 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
     async def _jev_scores(
         self,
         call_id: str,
+        statement: str,
         problem: DecisionProblem,
         batch: list[StateActionSample],
         prompts: PromptBuilder,
     ) -> JevScores:
+        """`statement`: the problem statement, Jev's `state`, the same for every minibatch."""
         if self._jev is None:
             raise ValueError("This DeLLMa method scores pairs with Jev, but got no Jev client")
         scores = await self._jev.scores(
             call_id,
-            prompts.problem_statement(problem),
+            statement,
             [prompts.jev_pair_utility(problem, sample) for sample in batch],
             UTILITY_LEVELS,
         )

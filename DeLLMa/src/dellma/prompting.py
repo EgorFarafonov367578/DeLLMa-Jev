@@ -51,6 +51,18 @@ class PromptBuilder:
     def jev_pair_utility(self, problem: DecisionProblem, sample: StateActionSample) -> str:
         return render("jev_pair_utility.j2", sample=sample, action=problem.actions[sample.action])
 
+    def cot_jev_factors(self, problem: DecisionProblem) -> Prompt:
+        """The first CoT step, asking for the factors only: Jev, not the LLM, decides."""
+        return self._chain_step(problem, render("cot_jev_factors.j2"))
+
+    def cot_jev_likelihoods(self, problem: DecisionProblem, factors: Any) -> Prompt:
+        prompt = self.cot_likelihoods(problem, factors)
+        return Prompt(prompt.system, prompt.user + SECTION_BREAK + render("no_decision.j2"))
+
+    def cot_reasoning(self, factors: Any, likelihoods: Any) -> str:
+        """The first two chain-of-thought answers, worded as in the CoT decision prompt."""
+        return render("cot_reasoning.j2", factors=factors, likelihoods=likelihoods)
+
     def cot_factors(self, problem: DecisionProblem) -> Prompt:
         return self._chain_step(problem, render("cot_factors.j2"))
 

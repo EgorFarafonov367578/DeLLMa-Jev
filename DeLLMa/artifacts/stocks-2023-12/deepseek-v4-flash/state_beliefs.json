@@ -1,0 +1,202 @@
+{
+    "economic health": {
+        "moderate growth with stable inflation": "likely",
+        "slowdown with rising interest rates": "somewhat likely",
+        "recession with high unemployment": "unlikely"
+    },
+    "market sentiment and investor psychology": {
+        "optimistic, driven by AI and tech enthusiasm": "very likely",
+        "cautious due to geopolitical tensions": "somewhat likely",
+        "pessimistic with risk-off sentiment": "unlikely"
+    },
+    "political events and government policies": {
+        "stable policies with focus on tech regulation": "likely",
+        "increased fiscal stimulus or tax changes": "somewhat likely",
+        "major policy upheaval or government shutdown": "unlikely"
+    },
+    "natural disasters and other 'black swan' events": {
+        "no major disruptive events": "very likely",
+        "moderate natural disaster with limited market impact": "somewhat likely",
+        "severe pandemic or global catastrophe": "very unlikely"
+    },
+    "geopolitical issues": {
+        "ongoing tensions but no escalation": "likely",
+        "resolution of major conflicts boosting markets": "somewhat unlikely",
+        "escalation of war or trade war": "unlikely"
+    },
+    "company growth of advanced micro devices (amd)": {
+        "strong growth driven by AI and data center demand": "very likely",
+        "moderate growth with PC market recovery": "somewhat likely",
+        "stagnant or declining growth": "unlikely"
+    },
+    "company product launches of advanced micro devices (amd)": {
+        "successful launch of MI300 AI accelerators": "very likely",
+        "mixed reception of new consumer CPUs/GPUs": "somewhat likely",
+        "failed or delayed product launches": "unlikely"
+    },
+    "financial health of advanced micro devices (amd)": {
+        "strong earnings beat with raised guidance": "likely",
+        "in-line earnings with steady outlook": "somewhat likely",
+        "earnings miss with lowered guidance": "unlikely"
+    },
+    "merges and major acquisitions related to advanced micro devices (amd)": {
+        "no major M&A activity": "very likely",
+        "small strategic acquisition": "somewhat likely",
+        "large transformative acquisition": "very unlikely"
+    },
+    "regulatory changes and legal issues happened to advanced micro devices (amd)": {
+        "no significant regulatory issues": "very likely",
+        "minor regulatory scrutiny": "somewhat likely",
+        "major antitrust or export restriction": "unlikely"
+    },
+    "company growth of the walt disney company (dis)": {
+        "moderate growth from streaming and parks": "likely",
+        "slow growth due to cord-cutting and competition": "somewhat likely",
+        "strong growth from blockbuster content": "somewhat unlikely"
+    },
+    "company product launches of the walt disney company (dis)": {
+        "successful movie releases and streaming content": "likely",
+        "mixed box office performance": "somewhat likely",
+        "major flops or delays": "unlikely"
+    },
+    "financial health of the walt disney company (dis)": {
+        "earnings in line with expectations": "likely",
+        "earnings beat with improved margins": "somewhat likely",
+        "earnings miss with subscriber losses": "unlikely"
+    },
+    "merges and major acquisitions related to the walt disney company (dis)": {
+        "no major M&A activity": "very likely",
+        "small acquisition of content or tech": "somewhat likely",
+        "large merger or divestiture": "very unlikely"
+    },
+    "regulatory changes and legal issues happened to the walt disney company (dis)": {
+        "no significant regulatory issues": "very likely",
+        "ongoing legal battles with limited impact": "somewhat likely",
+        "major regulatory crackdown": "unlikely"
+    },
+    "company growth of gamestop corp (gme)": {
+        "declining growth due to digital shift": "very likely",
+        "stagnant growth with niche retail": "somewhat likely",
+        "turnaround growth from new initiatives": "unlikely"
+    },
+    "company product launches of gamestop corp (gme)": {
+        "no major product launches": "very likely",
+        "limited new offerings or partnerships": "somewhat likely",
+        "successful new product or service launch": "very unlikely"
+    },
+    "financial health of gamestop corp (gme)": {
+        "earnings miss with declining revenue": "likely",
+        "in-line earnings with cost cuts": "somewhat likely",
+        "earnings beat with surprising growth": "unlikely"
+    },
+    "merges and major acquisitions related to gamestop corp (gme)": {
+        "no major M&A activity": "very likely",
+        "small acquisition or investment": "somewhat likely",
+        "large transformative acquisition": "very unlikely"
+    },
+    "regulatory changes and legal issues happened to gamestop corp (gme)": {
+        "no significant regulatory issues": "very likely",
+        "minor legal issues": "somewhat likely",
+        "major regulatory action": "very unlikely"
+    },
+    "company growth of alphabet, i.e. google (googl)": {
+        "strong growth from cloud and AI": "very likely",
+        "moderate growth with ad market recovery": "somewhat likely",
+        "slow growth due to competition and regulation": "unlikely"
+    },
+    "company product launches of alphabet, i.e. google (googl)": {
+        "successful launch of Gemini AI model": "very likely",
+        "mixed reception of new hardware or services": "somewhat likely",
+        "failed or delayed product launches": "unlikely"
+    },
+    "financial health of alphabet, i.e. google (googl)": {
+        "strong earnings beat with revenue acceleration": "likely",
+        "in-line earnings with steady growth": "somewhat likely",
+        "earnings miss with ad slowdown": "unlikely"
+    },
+    "merges and major acquisitions related to alphabet, i.e. google (googl)": {
+        "no major M&A activity": "very likely",
+        "small strategic acquisition": "somewhat likely",
+        "large acquisition facing regulatory hurdles": "unlikely"
+    },
+    "regulatory changes and legal issues happened to alphabet, i.e. google (googl)": {
+        "ongoing antitrust cases but no immediate impact": "likely",
+        "favorable resolution of legal issues": "somewhat unlikely",
+        "major regulatory breakup or fines": "unlikely"
+    },
+    "company growth of meta platforms, i.e. facebook (meta)": {
+        "strong growth from AI and Reels monetization": "very likely",
+        "moderate growth with ad market recovery": "somewhat likely",
+        "slow growth due to competition and regulation": "unlikely"
+    },
+    "company product launches of meta platforms, i.e. facebook (meta)": {
+        "successful launch of new AI features and Quest 3": "very likely",
+        "mixed reception of metaverse initiatives": "somewhat likely",
+        "failed or delayed product launches": "unlikely"
+    },
+    "financial health of meta platforms, i.e. facebook (meta)": {
+        "strong earnings beat with cost discipline": "very likely",
+        "in-line earnings with steady growth": "somewhat likely",
+        "earnings miss with high spending": "unlikely"
+    },
+    "merges and major acquisitions related to meta platforms, i.e. facebook (meta)": {
+        "no major M&A activity": "very likely",
+        "small acquisition of AI or VR startups": "somewhat likely",
+        "large acquisition facing regulatory scrutiny": "unlikely"
+    },
+    "regulatory changes and legal issues happened to meta platforms, i.e. facebook (meta)": {
+        "ongoing regulatory pressure but no major action": "likely",
+        "favorable resolution of some legal issues": "somewhat unlikely",
+        "major antitrust action or data privacy fines": "unlikely"
+    },
+    "company growth of nvidia (nvda)": {
+        "explosive growth driven by AI chip demand": "very likely",
+        "strong growth with data center expansion": "somewhat likely",
+        "moderate growth due to competition or slowdown": "unlikely"
+    },
+    "company product launches of nvidia (nvda)": {
+        "successful launch of H200 and Blackwell GPUs": "very likely",
+        "mixed reception of new consumer GPUs": "somewhat likely",
+        "failed or delayed product launches": "unlikely"
+    },
+    "financial health of nvidia (nvda)": {
+        "massive earnings beat with raised guidance": "very likely",
+        "strong earnings in line with high expectations": "somewhat likely",
+        "earnings miss due to supply constraints": "unlikely"
+    },
+    "merges and major acquisitions related to nvidia (nvda)": {
+        "no major M&A activity": "very likely",
+        "small strategic acquisition": "somewhat likely",
+        "large acquisition facing regulatory hurdles": "unlikely"
+    },
+    "regulatory changes and legal issues happened to nvidia (nvda)": {
+        "no significant regulatory issues": "very likely",
+        "minor export control adjustments": "somewhat likely",
+        "major export restrictions or antitrust action": "unlikely"
+    },
+    "company growth of s&p 500 (spy)": {
+        "moderate growth with broad market rally": "likely",
+        "flat growth with mixed sector performance": "somewhat likely",
+        "decline due to recession fears": "unlikely"
+    },
+    "company product launches of s&p 500 (spy)": {
+        "no product launches (index fund)": "very likely",
+        "minor changes in index composition": "somewhat likely",
+        "major index rebalancing": "unlikely"
+    },
+    "financial health of s&p 500 (spy)": {
+        "strong earnings season with broad beats": "likely",
+        "mixed earnings with some sectors weak": "somewhat likely",
+        "widespread earnings misses": "unlikely"
+    },
+    "merges and major acquisitions related to s&p 500 (spy)": {
+        "no M&A activity (index fund)": "very likely",
+        "minor corporate actions affecting index": "somewhat likely",
+        "major merger affecting index composition": "unlikely"
+    },
+    "regulatory changes and legal issues happened to s&p 500 (spy)": {
+        "no significant regulatory issues": "very likely",
+        "minor regulatory changes affecting index": "somewhat likely",
+        "major regulatory overhaul": "unlikely"
+    }
+}

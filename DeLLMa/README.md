@@ -87,6 +87,13 @@ An experiment is a domain, an LLM, a method and, for methods that ask Jev, a Jev
   and the probabilities are the decision's utilities (ties show in the report). The LLM of `-l` is
   only used for its report summary in the context.
 
+  `cot-jev` is chain of thought with Jev deciding: the LLM reasons through the first two `cot`
+  steps (the unknown factors, then the likelihoods of their values) but does not decide; Jev gets
+  the problem plus that reasoning and the `jev-zero-shot` question. Left to the authors' prompts,
+  deepseek already named an action in the first step in 115 of 120 Stocks problems, and Jev
+  copied it; so both steps add "do not make a decision yet", and the factors come in a strict
+  schema (`UnknownFactorsAnswer`: factor + description) with no room for a decision.
+
   Jev calls are logged in `transcript.jsonl` and replayed from it by call id, like LLM calls.
   Their cost is 0 in reports: `typesafe-sdk` returns only their tokens.
 
@@ -102,8 +109,11 @@ Answers are Pydantic models (`answers.py`). `llm.LLM.ask(call_id, prompt, Answer
 type to `client.chat.completions.parse()`, which turns it into a strict JSON schema, and returns an
 instance of the type. The decision field is a `Literal` of the action labels, so the model cannot
 name an action that does not exist. Answers whose keys the model chooses (the state forecast, the
-first CoT steps) are asked in JSON mode and validated locally. Invalid answers are asked again;
-transport errors are retried by the SDK.
+first CoT steps) are asked in JSON mode, with the authors' `<json>` suffix on the user message (some
+providers refuse JSON mode otherwise), and validated locally. Invalid answers are asked again;
+transport errors are retried by the SDK. routerai returns upstream errors in the body of a 200
+response: they are reported with the provider's message, and overloads (codes 429, 503) are waited
+out for about two minutes before the problem is left unfinished.
 
 ## Run directory
 

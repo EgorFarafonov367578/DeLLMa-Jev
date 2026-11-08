@@ -1,0 +1,42 @@
+{
+    "economic condition": {
+        "moderate growth with stable inflation": "likely",
+        "stagnation with high inflation": "somewhat likely",
+        "recession with deflation": "unlikely"
+    },
+    "government regulation": {
+        "continued state control over media and support for IT import substitution": "very likely",
+        "tightened media restrictions and reduced IT subsidies": "somewhat likely",
+        "liberalization of media and IT sectors": "very unlikely"
+    },
+    "journalist salary change": {
+        "slow increase below inflation": "likely",
+        "stagnation or slight decline": "somewhat likely",
+        "significant increase above inflation": "unlikely"
+    },
+    "journalist job stability": {
+        "low stability with high freelance/part-time share": "very likely",
+        "moderate stability in state-owned media": "somewhat likely",
+        "high stability across the profession": "very unlikely"
+    },
+    "journalist workload": {
+        "high workload with irregular hours and stress": "very likely",
+        "moderate workload with some flexibility": "somewhat unlikely",
+        "low workload with regular hours": "very unlikely"
+    },
+    "programmer salary change": {
+        "continued growth above inflation": "likely",
+        "moderate growth matching inflation": "somewhat likely",
+        "stagnation or decline": "unlikely"
+    },
+    "programmer job stability": {
+        "high stability for experienced specialists": "likely",
+        "moderate stability with competition for juniors": "somewhat likely",
+        "low stability due to market volatility": "unlikely"
+    },
+    "programmer workload": {
+        "moderate workload with deadlines and occasional on-call": "likely",
+        "high workload with frequent overtime": "somewhat likely",
+        "low workload with flexible schedule": "somewhat unlikely"
+    }
+}

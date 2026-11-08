@@ -116,6 +116,7 @@ class PriceHistoryContext:
         self._prices_dir = prices_dir
         self._budget = budget
         self._unit = unit
+        self._histories: dict[str, _StockHistory] = {}
 
     def render(self, products: Sequence[Product]) -> str:
         return render(
@@ -128,6 +129,13 @@ class PriceHistoryContext:
         )
 
     def _history(self, product: Product) -> _StockHistory:
+        """Read once per stock: the context is rendered for every minibatch, and each
+        `pd.read_csv` keeps about 0.4 MB that is never given back (pandas 2.2)."""
+        if product.id not in self._histories:
+            self._histories[product.id] = self._read_history(product)
+        return self._histories[product.id]
+
+    def _read_history(self, product: Product) -> _StockHistory:
         prices = read_stock_prices(self._prices_dir, product.id)
         monthly = prices.groupby(pd.PeriodIndex(prices["Date"], freq="M"))["Close"].mean()
         months = monthly.index[-self._config.history_months - 1 : -1]

@@ -20,6 +20,12 @@ logger = logging.getLogger(__name__)
 REQUEST_TIMEOUT_S = 300
 TRANSPORT_RETRIES = 8
 INVALID_ANSWER_RETRIES = 3
+BUSY_PROVIDER_CODES = (429, 503)
+BUSY_RETRY_DELAYS_S = (2, 4, 8, 16, 32, 64)
+"""An overloaded provider is waited out for about two minutes before the call fails."""
+JSON_MODE_SUFFIX = "<json>"
+"""Appended to the user message in JSON mode, as in the authors' code: some providers (Alibaba)
+refuse `json_object` unless the messages mention JSON. The transcript logs the prompt without it."""
 
 
 class LLMConfig(BaseModel):
@@ -50,6 +56,16 @@ class TranscriptMismatchError(RuntimeError):
 
 class EmptyCompletionError(ValueError):
     pass
+
+
+class ProviderError(RuntimeError):
+    """An error in the body of a 200 response: routerai reports upstream errors this way, so the
+    SDK, which retries by HTTP status, does not see them."""
+
+    def __init__(self, error: dict[str, Any]):
+        provider = (error.get("metadata") or {}).get("provider_name") or "provider"
+        super().__init__(f"{provider}: {error.get('message')} (code {error.get('code')})")
+        self.busy = error.get("code") in BUSY_PROVIDER_CODES
 
 
 class RefusalError(ValueError):
@@ -165,11 +181,9 @@ class LLM:
         self, call_id: str, prompt: Prompt, answer_type: type[BaseModel], temperature: float
     ) -> _Outcome:
         usage, error = Usage(), None
+        request = self._request(prompt, answer_type, temperature)
         for attempt in range(1, INVALID_ANSWER_RETRIES + 1):
-            raw = await self._client.chat.completions.with_raw_response.parse(
-                **self._request(prompt, answer_type, temperature)
-            )
-            payload = raw.http_response.json()
+            raw, payload = await self._complete(call_id, request)
             usage += Usage.of_response(payload.get("usage"))
             try:
                 return _Outcome(self._extract(raw, payload, answer_type), usage, error=None)
@@ -184,14 +198,30 @@ class LLM:
                 )
         return _Outcome(None, usage, error)
 
+    async def _complete(self, call_id: str, request: dict) -> tuple[Any, dict[str, Any]]:
+        """The raw response and its JSON; waits while the provider is overloaded."""
+        for delay in (*BUSY_RETRY_DELAYS_S, None):
+            raw = await self._client.chat.completions.with_raw_response.parse(**request)
+            payload = raw.http_response.json()
+            if not payload.get("error"):
+                return raw, payload
+            error = ProviderError(payload["error"])
+            if not error.busy or delay is None:
+                raise error
+            logger.warning("%s: %s; retrying in %d s", call_id, error, delay)
+            await asyncio.sleep(delay)
+        raise AssertionError("unreachable")
+
     def _request(self, prompt: Prompt, answer_type: type[BaseModel], temperature: float) -> dict:
+        response_format = self._response_format(answer_type)
+        json_mode = response_format == {"type": "json_object"}
         return {
             "model": self._config.model,
             "messages": [
                 {"role": "system", "content": prompt.system},
-                {"role": "user", "content": prompt.user},
+                {"role": "user", "content": prompt.user + (JSON_MODE_SUFFIX if json_mode else "")},
             ],
-            "response_format": self._response_format(answer_type),
+            "response_format": response_format,
             "temperature": temperature,
             "max_tokens": self._config.max_tokens,
             "extra_body": self._routing(),

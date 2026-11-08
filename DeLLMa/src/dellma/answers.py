@@ -37,6 +37,18 @@ class DecisionAnswer(StructuredAnswer):
         return {label.lower(): label for label in labels}.get(value.strip().lower(), value)
 
 
+class UnknownFactor(BaseModel):
+    factor: str
+    description: str
+    """How the factor could affect the outcome of the actions."""
+
+
+class UnknownFactorsAnswer(StructuredAnswer):
+    """The first step of cot-jev: only the factors, so that the LLM cannot decide in it."""
+
+    unknown_factors: list[UnknownFactor]
+
+
 class RankingAnswer(StructuredAnswer):
     decision: str
     rank: list[int]

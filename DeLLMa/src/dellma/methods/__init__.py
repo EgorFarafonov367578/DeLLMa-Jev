@@ -7,16 +7,19 @@ from pydantic import Field
 from dellma.jev import Jev
 from dellma.methods.base import SINGLE_VARIANT, Decision, Method
 from dellma.methods.chain_of_thought import ChainOfThought, ChainOfThoughtConfig
+from dellma.methods.cot_jev import CotJev, CotJevConfig
 from dellma.methods.dellma import DeLLMa, DeLLMaConfig
 from dellma.methods.direct import DirectConfig, DirectPrompting
 from dellma.methods.jev_zero_shot import JevZeroShot, JevZeroShotConfig
 
-type AnyMethodConfig = DirectConfig | ChainOfThoughtConfig | DeLLMaConfig | JevZeroShotConfig
+type AnyMethodConfig = (
+    DirectConfig | ChainOfThoughtConfig | DeLLMaConfig | JevZeroShotConfig | CotJevConfig
+)
 MethodConfig = Annotated[AnyMethodConfig, Field(discriminator="kind")]
 
 
 def uses_jev(config: AnyMethodConfig) -> bool:
-    return isinstance(config, DeLLMaConfig | JevZeroShotConfig) and config.uses_jev
+    return isinstance(config, DeLLMaConfig | JevZeroShotConfig | CotJevConfig) and config.uses_jev
 
 
 def build_method(config: AnyMethodConfig, jev: Jev | None = None) -> Method[Any, Any]:
@@ -30,6 +33,8 @@ def build_method(config: AnyMethodConfig, jev: Jev | None = None) -> Method[Any,
             return DeLLMa(config, jev)
         case JevZeroShotConfig():
             return JevZeroShot(config, jev)
+        case CotJevConfig():
+            return CotJev(config, jev)
 
 
 __all__ = ["SINGLE_VARIANT", "Decision", "Method", "MethodConfig", "build_method", "uses_jev"]

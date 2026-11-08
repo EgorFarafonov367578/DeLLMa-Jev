@@ -17,7 +17,7 @@ from dellma.config import ExperimentConfig
 from dellma.domain import Domain
 from dellma.forecasting import Forecaster
 from dellma.jev import Jev, JevFactory
-from dellma.llm import AnswerSource, InvalidAnswerError, LLMFactory
+from dellma.llm import AnswerSource, InvalidAnswerError, LLMFactory, ProviderError
 from dellma.methods import build_method
 from dellma.problem import DecisionProblem, ProblemSelection
 from dellma.prompting import PromptBuilder
@@ -138,7 +138,7 @@ class ExperimentRunner:
     ) -> bool:
         try:
             record = await self._method.elicit(problem, plan, llm, prompts)
-        except (InvalidAnswerError, APIError, TypeSafeError) as error:
+        except (InvalidAnswerError, ProviderError, APIError, TypeSafeError) as error:
             logger.error("%s left unfinished: %s", problem.id, error)
             return False
         finally:

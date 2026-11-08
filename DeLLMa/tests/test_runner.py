@@ -89,6 +89,22 @@ def test_chain_of_thought_asks_three_questions_in_order(scratch):
     assert evaluate_run(scratch, run).variants[0].overall.problems == 1
 
 
+def test_cot_jev_lets_jev_decide_after_the_llms_reasoning(scratch, monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    jev = FakeJevServer()
+    run, _, llm = run_experiment(
+        scratch, "cot-jev", ProblemSelection(limit=1), jevs=jev.client, jev="jev-1.13"
+    )
+    assert llm.calls == ["apple-avocado/factors", "apple-avocado/likelihoods"]
+    (request,) = jev.requests
+    assert "I'm a farmer in California" in request["state"]
+    assert "unknown_factors:\n- description: uncertain\n  factor: weather" in request["state"]
+    (question,) = request["questions"].values()
+    assert question["type"] == "choice"
+    (variant,) = evaluate_run(scratch, run).variants
+    assert [outcome.chosen for outcome in variant.outcomes] == [0]
+
+
 def test_dellma_variants_share_one_elicitation(scratch):
     run, _, llm = run_experiment(scratch, "dellma", ProblemSelection(limit=1))
     assert len(llm.calls) == 5  # 2 actions x 64 samples in minibatches of 32 every 24

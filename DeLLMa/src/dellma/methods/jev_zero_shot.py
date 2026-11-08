@@ -40,19 +40,30 @@ class JevZeroShot(Method[None, JevZeroShotRecord]):
     ) -> JevZeroShotRecord:
         if self._jev is None:
             raise ValueError("Jev zero-shot needs a Jev client")
-        labels = [action.label for action in problem.actions]
-        probabilities = await self._jev.choice(
-            f"{problem.id}/choice",
-            prompts.problem_statement(problem),
-            prompts.jev_decision_question(),
-            labels,
+        probabilities = await choose_action(
+            self._jev, problem, prompts.problem_statement(problem), prompts
         )
-        return JevZeroShotRecord(probabilities=[probabilities[label] for label in labels])
+        return JevZeroShotRecord(probabilities=probabilities)
 
     def decide(self, problem: DecisionProblem, record: JevZeroShotRecord) -> dict[str, Decision]:
-        probabilities = record.probabilities
-        best = max(range(problem.size), key=probabilities.__getitem__)
-        return {SINGLE_VARIANT: Decision(best, tuple(probabilities))}
+        return {SINGLE_VARIANT: most_probable(record.probabilities)}
 
     def planned_calls(self, problem: DecisionProblem) -> int:
         return 1
+
+
+async def choose_action(
+    jev: Jev, problem: DecisionProblem, state: str, prompts: PromptBuilder
+) -> list[float]:
+    """Jev's probability of each action (in action order) of being the one to take."""
+    labels = [action.label for action in problem.actions]
+    probabilities = await jev.choice(
+        f"{problem.id}/choice", state, prompts.jev_decision_question(), labels
+    )
+    return [probabilities[label] for label in labels]
+
+
+def most_probable(probabilities: list[float]) -> Decision:
+    """The most probable action (the first on ties); the probabilities are its utilities."""
+    best = max(range(len(probabilities)), key=probabilities.__getitem__)
+    return Decision(best, tuple(probabilities))

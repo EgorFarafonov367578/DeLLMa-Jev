@@ -9,7 +9,7 @@ import httpx2
 import pytest
 from pydantic import BaseModel
 
-from dellma.answers import DecisionAnswer, FreeformAnswer, RankingAnswer
+from dellma.answers import DecisionAnswer, FreeformAnswer, RankingAnswer, UnknownFactorsAnswer
 from dellma.config import ExperimentConfig, ExperimentSpec
 from dellma.forecasting import Forecast, Forecaster
 from dellma.jev import Jev, JevConfig
@@ -85,6 +85,8 @@ def plausible_answer(call_id: str, prompt: Prompt, answer_type: type[BaseModel])
             "rank": list(range(1, pairs + 1)),
             "explanation": "fake",
         }
+    if answer_type is UnknownFactorsAnswer:
+        return {"unknown_factors": [{"factor": "weather", "description": "uncertain"}]}
     if answer_type is FreeformAnswer:
         return {"weather": "uncertain"}
     fields = {field.alias or name: field for name, field in answer_type.model_fields.items()}
