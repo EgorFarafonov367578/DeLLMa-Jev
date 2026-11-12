@@ -54,6 +54,11 @@ class ArtifactStore:
         """The probabilities given by a Jev preset, e.g. state_beliefs.jev-1.13.json."""
         return self.directory / f"state_beliefs.{jev}.json"
 
+    @property
+    def uniform_beliefs_path(self) -> Path:
+        """Equal probabilities over the values the LLM enumerated."""
+        return self.directory / "state_beliefs.uniform.json"
+
     def transcript(self) -> Transcript:
         return Transcript(self.directory / "transcript.jsonl")
 
@@ -89,22 +94,38 @@ class Forecaster:
         self._llm: AnswerSource | None = None
         self._jevs = jevs
 
-    def missing(self, *, with_beliefs: bool, jev: str | None = None) -> list[Path]:
+    def missing(self, *, with_beliefs: bool, jev: str | None = None, uniform: bool = False) -> list[Path]:
         needed = [self._store.summary_path] if self._needs_summary else []
         if with_beliefs:
             needed.append(self._store.beliefs_path)
         if with_beliefs and jev:
             needed.append(self._store.jev_beliefs_path(jev))
+        if with_beliefs and uniform:
+            needed.append(self._store.uniform_beliefs_path)
         return [path for path in needed if not path.exists()]
 
-    async def forecast(self, *, with_beliefs: bool) -> Forecast:
+    async def forecast(self, *, with_beliefs: bool, uniform: bool = False) -> Forecast:
         context = await self._context()
         beliefs = None
         if with_beliefs:
-            beliefs = self._store.load_beliefs() or await self._generate_beliefs(context)
+            enumerated = self._store.load_beliefs() or await self._generate_beliefs(context)
+            beliefs = await self._uniform_beliefs(enumerated) if uniform else enumerated
         if beliefs is not None and self._jevs is not None:
             beliefs = await self._jev_beliefs(self._jevs(self._transcript), context, beliefs)
         return Forecast(context, beliefs)
+
+    async def _uniform_beliefs(self, enumerated: StateBeliefs) -> StateBeliefs:
+        path = self._store.uniform_beliefs_path
+        if cached := self._store.load_beliefs(path):
+            return cached
+        uniform = StateBeliefs(
+            {
+                variable: {value: 1.0 / len(values) for value in values}
+                for variable, values in enumerated.root.items()
+            }
+        )
+        self._store.save(path, uniform)
+        return uniform
 
     @property
     def _needs_summary(self) -> bool:

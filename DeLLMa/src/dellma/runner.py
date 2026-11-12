@@ -77,7 +77,9 @@ class ExperimentRunner:
             finished=len(selected) - len(pending),
             llm_calls=sum(self._method.planned_calls(problem) for problem in pending),
             missing_artifacts=forecaster.missing(
-                with_beliefs=self._method.needs_beliefs, jev=self._forecasting_jev_name
+                with_beliefs=self._method.needs_beliefs,
+                jev=self._forecasting_jev_name,
+                uniform=self._method.forecasts_uniformly,
             ),
         )
 
@@ -89,7 +91,9 @@ class ExperimentRunner:
         if not pending:
             return RunResult(elicited=0, failed=[])
         forecaster = self._forecaster(llms, self._forecasting_jevs())
-        forecast = await forecaster.forecast(with_beliefs=self._method.needs_beliefs)
+        forecast = await forecaster.forecast(
+            with_beliefs=self._method.needs_beliefs, uniform=self._method.forecasts_uniformly
+        )
         prompts = PromptBuilder(self._domain, forecast.context, forecast.beliefs)
         plans = self._plan_all_problems(forecast.beliefs)
         llm = llms(self._run.transcript)

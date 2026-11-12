@@ -36,6 +36,8 @@ class Method[PlanT, RecordT: BaseModel](ABC):
     needs_beliefs = False
     forecasts_with_jev = False
     """Whether Jev gives the probabilities of the state values."""
+    forecasts_uniformly = False
+    """Whether the state values get equal probabilities."""
 
     def plan(
         self, problem: DecisionProblem, beliefs: StateBeliefs | None, rng: np.random.RandomState

@@ -49,6 +49,14 @@ class JevForecasting(BaseModel):
     kind: Literal["jev"] = "jev"
 
 
+class UniformForecasting(BaseModel):
+    """Equal probabilities over the values the LLM enumerated (a non-informative forecast)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["uniform"] = "uniform"
+
+
 class LLMUtility(BaseModel):
     """The paper's step 3: the LLM ranks the pairs of each minibatch."""
 
@@ -70,9 +78,9 @@ class DeLLMaConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     kind: Literal["dellma"] = "dellma"
-    forecasting: Annotated[LLMForecasting | JevForecasting, Field(discriminator="kind")] = (
-        LLMForecasting()
-    )
+    forecasting: Annotated[
+        LLMForecasting | JevForecasting | UniformForecasting, Field(discriminator="kind")
+    ] = LLMForecasting()
     """Where the probabilities of the state values come from; the values themselves are always
     enumerated by the LLM."""
     sampling: SamplingConfig = PerActionSampling()
@@ -109,6 +117,7 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
     def __init__(self, config: DeLLMaConfig, jev: Jev | None = None):
         self.config = config
         self.forecasts_with_jev = isinstance(config.forecasting, JevForecasting)
+        self.forecasts_uniformly = isinstance(config.forecasting, UniformForecasting)
         self._jev = jev
 
     def plan(

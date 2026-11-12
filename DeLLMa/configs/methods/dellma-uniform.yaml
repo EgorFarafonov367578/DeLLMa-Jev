@@ -1,0 +1,13 @@
+# `dellma`, but with a non-informative forecast: equal probabilities over the values the LLM
+# enumerated. The LLM still ranks the pairs; use it to isolate the contribution of the forecast.
+kind: dellma
+forecasting: {kind: uniform}
+sampling:
+  kind: per_action
+  samples_per_action: 64
+  minibatch_size: 32
+  overlap: 0.25
+utility: {kind: llm, temperature: 0.0}
+aggregations:
+  pairs: {comparisons: rank2pairs, alpha: 2.0e-3}
+  top1: {comparisons: one_vs_all, alpha: 1.0e-3}
