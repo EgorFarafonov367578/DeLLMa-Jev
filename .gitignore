@@ -4,3 +4,7 @@ __pycache__/
 
 # Obsidian per-device state
 Notes/.obsidian/workspace*.json
+
+# Private material and the paper PDF live next to the repository, not in it
+/ChatExport_*/
+/*.pdf

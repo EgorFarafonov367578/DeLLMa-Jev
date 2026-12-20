@@ -9,7 +9,7 @@ problems: 120
 # Jev — zero-shot, Agriculture (120 задач)
 
 Хаб: [[DeLLMa — хаб]] · Сравнить с: [[2026-10-11 qwen3.7-flash — Zero-shot и Pairs]]
-Источник цифр: `dellma report` по прогонам `runs/agriculture-2021/qwen3.7-flash/{zero-shot,jev-zero-shot,cot,dellma}`, 2026-10-24.
+Источник цифр: `dellma report` по прогонам `runs/agriculture-2021/qwen3.7-flash/{zero-shot,jev-zero-shot,cot,dellma}`, 2026-10-24. Таблица сохранена в `reports/exploratory/agriculture-2021-qwen3.7-flash-jev.md`.
 
 ## Запуск
 Jev получает то же, что LLM в zero-shot: контекст (саммари отчёта USDA от qwen3.7-flash и статистика 2021), цель и список действий. Вопрос один, `choice`: «Which of the actions above should I take to best achieve my goal?», варианты — метки действий. Выбирается действие с наибольшей вероятностью. LLM не вызывалась: от qwen взято только готовое саммари из `artifacts/agriculture-2021/qwen3.7-flash/`.
