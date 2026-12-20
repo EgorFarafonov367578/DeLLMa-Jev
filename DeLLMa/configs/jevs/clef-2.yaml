@@ -1,0 +1,4 @@
+# Another decisions model of routerai (Cloudflare's Clef 2, released 2026-12-11), asked the same
+# questions as Jev: a second "System One" model for the same steps.
+name: clef-2
+model: cloudflare/clef-2

@@ -4,7 +4,7 @@ A decision prompt is the user's problem P = (G, A, C) — context, goal, actions
 method-specific request.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from dellma.beliefs import StateBeliefs
@@ -89,13 +89,15 @@ class PromptBuilder:
             ),
         )
 
-    def belief_elicitation(self) -> Prompt:
-        """State forecasting: verbal beliefs over the values of every state variable."""
+    def belief_elicitation(self, fixed_values: Mapping[str, Sequence[str]] | None = None) -> Prompt:
+        """State forecasting: verbal beliefs over the values of every state variable. The
+        values of the variables in `fixed_values` are given to the LLM instead of asked."""
         problem = self._domain.full_problem()
         request = render(
             "belief_elicitation.j2",
             variables=problem.state_variables,
             values_per_variable=self._domain.config.values_per_state_variable,
+            fixed_values=fixed_values or {},
         )
         return self._prompt(self._context.render(problem.products), request)
 

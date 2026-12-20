@@ -2,13 +2,16 @@
 the LLM's summary of the report (agriculture context) and its forecast of the state variables.
 """
 
+import logging
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
+from typing import Literal
 
-from pydantic import BaseModel
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field
 
 from dellma.answers import report_summary_answer, state_beliefs_answer
 from dellma.beliefs import StateBeliefs
@@ -17,15 +20,75 @@ from dellma.domain import Domain, DomainConfig
 from dellma.jev import Jev
 from dellma.llm import AnswerSource, InvalidAnswerError, LLMFactory, Prompt
 from dellma.prompting import PromptBuilder, report_summary_prompt
+from dellma.realized import DEFAULT_STABLE_BAND, RealizedState
 from dellma.transcript import Transcript
 from dellma.workspace import Workspace
 
 FORECAST_TEMPERATURES = (0.0, 0.3)
 """A malformed greedy forecast is asked again with a little noise, as in the authors' setup."""
 
+logger = logging.getLogger(__name__)
+
 
 class MissingArtifactError(FileNotFoundError):
     pass
+
+
+class ForecastControl(BaseModel):
+    """A control for what the Jev forecast does: its probabilities stay on every state variable,
+    as sharp as Jev's, but go to the values in another order."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["oracle", "shuffled"]
+    draw: int = Field(1, ge=1)
+    """Which shuffled order, the seed of the draw; the oracle does not use it."""
+
+    @property
+    def name(self) -> str:
+        return "oracle" if self.kind == "oracle" else f"shuffled-{self.draw}"
+
+
+def oracle_beliefs(
+    probabilities: StateBeliefs, realized: RealizedState, stable_band: float = DEFAULT_STABLE_BAND
+) -> StateBeliefs:
+    """Jev's probabilities, but in every observed state variable the value that was realized
+    and Jev's most likely value exchange probabilities. A variable whose outcome is not
+    observed, or that no value of its grid stands for, keeps Jev's probabilities. As sharp as
+    Jev's on every variable and right where the outcome is known: an upper bound for a state
+    forecast."""
+    reordered = {}
+    for variable, values in probabilities.root.items():
+        target = realized.value(variable, list(values), stable_band)
+        if target is None:
+            if realized.changes[variable] is not None:
+                logger.warning(
+                    "the oracle keeps Jev's probabilities of %s: its outcome %s is on no value "
+                    "of the forecast's grid",
+                    variable,
+                    realized.label(variable),
+                )
+            reordered[variable] = dict(values)
+            continue
+        favorite = max(values, key=values.get)
+        reordered[variable] = dict(values)
+        reordered[variable][target], reordered[variable][favorite] = (
+            values[favorite],
+            values[target],
+        )
+    return StateBeliefs(reordered)
+
+
+def shuffled_beliefs(probabilities: StateBeliefs, draw: int) -> StateBeliefs:
+    """Jev's probabilities shuffled over the values of every state variable. As sharp as Jev's
+    and knowing nothing: what the sharpness of a forecast does on its own."""
+    rng = np.random.default_rng(draw)
+    return StateBeliefs(
+        {
+            variable: dict(zip(values, rng.permutation(list(values.values())), strict=True))
+            for variable, values in probabilities.root.items()
+        }
+    )
 
 
 @dataclass(frozen=True)
@@ -94,25 +157,57 @@ class Forecaster:
         self._llm: AnswerSource | None = None
         self._jevs = jevs
 
-    def missing(self, *, with_beliefs: bool, jev: str | None = None, uniform: bool = False) -> list[Path]:
+    def missing(
+        self,
+        *,
+        with_beliefs: bool,
+        jev: str | None = None,
+        uniform: bool = False,
+        control: ForecastControl | None = None,
+    ) -> list[Path]:
         needed = [self._store.summary_path] if self._needs_summary else []
         if with_beliefs:
             needed.append(self._store.beliefs_path)
         if with_beliefs and jev:
             needed.append(self._store.jev_beliefs_path(jev))
+        if with_beliefs and jev and control:
+            needed.append(self._store.jev_beliefs_path(f"{jev}.{control.name}"))
         if with_beliefs and uniform:
             needed.append(self._store.uniform_beliefs_path)
         return [path for path in needed if not path.exists()]
 
-    async def forecast(self, *, with_beliefs: bool, uniform: bool = False) -> Forecast:
+    async def forecast(
+        self,
+        *,
+        with_beliefs: bool,
+        uniform: bool = False,
+        control: ForecastControl | None = None,
+    ) -> Forecast:
         context = await self._context()
         beliefs = None
         if with_beliefs:
             enumerated = self._store.load_beliefs() or await self._generate_beliefs(context)
             beliefs = await self._uniform_beliefs(enumerated) if uniform else enumerated
         if beliefs is not None and self._jevs is not None:
-            beliefs = await self._jev_beliefs(self._jevs(self._transcript), context, beliefs)
+            jev = self._jevs(self._transcript)
+            beliefs = await self._jev_beliefs(jev, context, beliefs, control)
         return Forecast(context, beliefs)
+
+    async def beliefs(self, name: str) -> StateBeliefs:
+        """One forecast over the LLM's enumerated values, by name: `llm`, `uniform` or `jev`
+        (which needs `jevs`). Like `forecast`, it generates what is missing."""
+        context = await self._context()
+        enumerated = self._store.load_beliefs() or await self._generate_beliefs(context)
+        match name:
+            case "llm":
+                return enumerated
+            case "uniform":
+                return await self._uniform_beliefs(enumerated)
+            case "jev":
+                if self._jevs is None:
+                    raise ValueError("The Jev forecast needs a Jev preset (--jev)")
+                return await self._jev_beliefs(self._jevs(self._transcript), context, enumerated)
+        raise ValueError(f"Unknown state forecast {name!r}")
 
     async def _uniform_beliefs(self, enumerated: StateBeliefs) -> StateBeliefs:
         path = self._store.uniform_beliefs_path
@@ -130,6 +225,11 @@ class Forecaster:
     @property
     def _needs_summary(self) -> bool:
         return isinstance(self._domain.config.context, UsdaReportConfig)
+
+    @property
+    def _stable_band(self) -> float:
+        band = self._domain.config.stable_band
+        return DEFAULT_STABLE_BAND if band is None else band
 
     async def _context(self) -> ContextSource:
         summary = None
@@ -156,29 +256,53 @@ class Forecaster:
         return summary
 
     async def _generate_beliefs(self, context: ContextSource) -> StateBeliefs:
-        prompt = PromptBuilder(self._domain, context).belief_elicitation()
-        variables = list(self._domain.full_problem().state_variables)
-        answer_type = state_beliefs_answer(variables, self._domain.config.values_per_state_variable)
+        problem = self._domain.full_problem()
+        variables = list(problem.state_variables)
+        fixed = self._domain.fixed_values(problem.products)
+        fixed = {variable: fixed[variable] for variable in variables if variable in fixed}
+        prompt = PromptBuilder(self._domain, context).belief_elicitation(fixed)
+        answer_type = state_beliefs_answer(
+            variables, self._domain.config.values_per_state_variable, fixed
+        )
         answer = await self._ask_with_rising_temperature(prompt, answer_type)
         beliefs = StateBeliefs(answer.model_dump(by_alias=True))
         self._store.save(self._store.beliefs_path, beliefs)
         return beliefs
 
     async def _jev_beliefs(
-        self, jev: Jev, context: ContextSource, beliefs: StateBeliefs
+        self,
+        jev: Jev,
+        context: ContextSource,
+        beliefs: StateBeliefs,
+        control: ForecastControl | None = None,
     ) -> StateBeliefs:
-        path = self._store.jev_beliefs_path(jev.config.name)
-        if cached := self._store.load_beliefs(path):
-            return cached
-        problem = self._domain.full_problem()
-        probabilities = await jev.state_probabilities(
-            f"state-probabilities/{jev.config.name}",
-            context.render(problem.products),
-            problem.state_variables,
-            beliefs,
-        )
-        self._store.save(path, probabilities)
-        return probabilities
+        probabilities = self._store.load_beliefs(self._store.jev_beliefs_path(jev.config.name))
+        if probabilities is None:
+            problem = self._domain.full_problem()
+            probabilities = await jev.state_probabilities(
+                f"state-probabilities/{jev.config.name}",
+                context.render(problem.products),
+                problem.state_variables,
+                beliefs,
+            )
+            self._store.save(self._store.jev_beliefs_path(jev.config.name), probabilities)
+        if control is None:
+            return probabilities
+        path = self._store.jev_beliefs_path(f"{jev.config.name}.{control.name}")
+        if (reordered := self._store.load_beliefs(path)) is None:
+            reordered = (
+                oracle_beliefs(
+                    probabilities,
+                    RealizedState.load(
+                        self._workspace, self._domain.config, list(probabilities.root)
+                    ),
+                    stable_band=self._stable_band,
+                )
+                if control.kind == "oracle"
+                else shuffled_beliefs(probabilities, control.draw)
+            )
+            self._store.save(path, reordered)
+        return reordered
 
     async def _ask_with_rising_temperature(
         self, prompt: Prompt, answer_type: type[BaseModel]

@@ -9,7 +9,9 @@ import json
 import numpy as np
 import pytest
 
+from dellma.context import build_context_source
 from dellma.domain import Domain
+from dellma.forecasting import ArtifactStore
 from dellma.methods.dellma import DeLLMa, DeLLMaConfig
 from dellma.methods.utility import AggregationConfig
 from dellma.prompting import PromptBuilder, report_summary_prompt
@@ -111,3 +113,28 @@ def test_a_domain_can_replace_the_agriculture_wording(workspace):
     assert "labor market report" in summary_prompt
     for agricultural in ("USDA", "farmer", "plant"):
         assert agricultural not in summary_prompt
+
+
+def test_fixed_state_values_are_given_to_the_llm(workspace):
+    config = compose(workspace, domain="agriculture-2021-grid")
+    domain = Domain(config.domain)
+    summary = ArtifactStore.of(workspace, "agriculture-2021", config.llm.name).load_summary()
+    context = build_context_source(
+        config.domain.context, workspace, budget=10, unit="acres", summary=summary
+    )
+    problem = domain.full_problem()
+    fixed = domain.fixed_values(problem.products)
+    prompt = PromptBuilder(domain, context).belief_elicitation(fixed).user
+    # the authors' prompt, with the given values listed before the JSON instructions
+    head, tail = (
+        (GOLDEN / "agriculture-2021" / "belief-generation.txt")
+        .read_text()
+        .split("You should format your response", 1)
+    )
+    listed = "\n".join(f"- {variable}: {'; '.join(values)}" for variable, values in fixed.items())
+    assert prompt == (
+        head + "\nThe values of the following state variables are given. For each of them, use"
+        " exactly these values as the keys of its JSON object, instead of enumerating your"
+        f" own:\n{listed}\n\nYou should format your response" + tail
+    )
+    assert listed.startswith("- apple price change: decrease (more than 5%)")

@@ -1,0 +1,17 @@
+# Control for `dellma-jev-forecasting`: Jev's probabilities, as sharp as Jev's on every state
+# variable, but the value that was realized gets the largest one of each observed variable (the
+# two shared factors have no observed outcome, so they keep Jev's probabilities). A forecast as
+# sharp as Jev's and right where the outcome is known: an upper bound on what a state forecast
+# does to DeLLMa's decision. The LLM still enumerates the values and ranks the pairs.
+# The Jev model is chosen with --jev (configs/jevs).
+kind: dellma
+forecasting: {kind: jev_oracle}
+sampling:
+  kind: per_action
+  samples_per_action: 64
+  minibatch_size: 32
+  overlap: 0.25
+utility: {kind: llm, temperature: 0.0}
+aggregations:
+  pairs: {comparisons: rank2pairs, alpha: 2.0e-3}
+  top1: {comparisons: one_vs_all, alpha: 1.0e-3}

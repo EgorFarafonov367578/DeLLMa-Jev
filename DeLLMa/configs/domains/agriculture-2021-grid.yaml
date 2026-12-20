@@ -1,0 +1,36 @@
+# `agriculture-2021` with a state grid fixed by the experimenter: every "... price change" and
+# "... yield change" variable has the same three values, for the LLM, every decisions model and
+# the realized outcome alike. No value is invented by the LLM, and the outcome needs no keyword
+# to be put on the grid: a realized change within ±5% is the value "stable".
+# The report summary in artifacts/agriculture-2021-grid/<llm>/report_summary.json is a copy of
+# agriculture-2021's (same report, same prompt), so that the context is the same too.
+name: agriculture-2021-grid
+decision_maker: farmer
+system_prompt: You are a helpful agricultural expert helping farmers decide what produce to plant next year.
+goal: I'm a farmer in California planning what fruit to plant next year. I would like to maximize my profit with '{{ budget }}' acres of land.
+budget: 10
+unit: acres
+period: year
+explanation_hint: You should include information on the expected yield and price of each fruit, as well as factors that affect them.
+products: [apple, avocado, grape, grapefruit, lemon, peach, pear]
+state_variables:
+  shared:
+    climate condition: the climate condition of the next agricultural season in California
+    supply chain disruptions: the supply chain disruptions of the next agricultural season in California
+  per_product:
+    "{{ product.id }} price change": the change in price per unit of {{ product.id }} for the next agricultural season in California
+    "{{ product.id }} yield change": the change in yield of {{ product.id }} for the next agricultural season in California
+state_values:
+  "{{ product.id }} price change": &change
+    - decrease (more than 5%)
+    - stable (within 5%)
+    - increase (more than 5%)
+  "{{ product.id }} yield change": *change
+stable_band: 0.05
+context:
+  kind: usda_report
+  report: data/agriculture/reports/fruit-sept-2021.txt
+  statistics: data/agriculture/stats/CA-2021.csv
+ground_truth:
+  kind: next_season_revenue
+  statistics: data/agriculture/stats/CA-2022.csv

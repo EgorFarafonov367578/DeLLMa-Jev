@@ -1,0 +1,202 @@
+{
+    "economic health": {
+        "soft landing with moderate growth": "very likely",
+        "recessionary slowdown": "somewhat likely",
+        "high inflation resurgence": "unlikely"
+    },
+    "market sentiment and investor psychology": {
+        "bullish momentum in tech/AI": "very likely",
+        "cautious optimism": "likely",
+        "fear of peak valuations": "somewhat likely"
+    },
+    "political events and government policies": {
+        "status quo on interest rates": "very likely",
+        "minor regulatory adjustments": "likely",
+        "major new fiscal stimulus": "unlikely"
+    },
+    "natural disasters and other 'black swan' events": {
+        "no major global disruptions": "very likely",
+        "localized supply chain issues": "somewhat likely",
+        "global pandemic resurgences": "very unlikely"
+    },
+    "geopolitical issues": {
+        "stable international relations": "likely",
+        "ongoing trade tensions": "somewhat likely",
+        "major escalation in conflicts": "unlikely"
+    },
+    "company growth of advanced micro devices (amd)": {
+        "strong data center demand": "very likely",
+        "modest consumer PC recovery": "likely",
+        "significant market share loss": "unlikely"
+    },
+    "company product launches of advanced micro devices (amd)": {
+        "successful MI300 adoption": "likely",
+        "delayed or mixed reception": "somewhat likely",
+        "complete product failure": "very unlikely"
+    },
+    "financial health of advanced micro devices (amd)": {
+        "solid earnings growth": "very likely",
+        "margin compression": "somewhat likely",
+        "earnings miss": "unlikely"
+    },
+    "merges and major acquisitions related to advanced micro devices (amd)": {
+        "no major M&A activity": "very likely",
+        "small strategic acquisition": "somewhat likely",
+        "large hostile takeover bid": "very unlikely"
+    },
+    "regulatory changes and legal issues happened to advanced micro devices (amd)": {
+        "standard antitrust scrutiny": "likely",
+        "favorable policy support": "somewhat likely",
+        "severe punitive regulation": "unlikely"
+    },
+    "company growth of the walt disney company (dis)": {
+        "streaming profitability progress": "likely",
+        "park attendance stability": "somewhat likely",
+        "declining traditional media revenue": "somewhat likely"
+    },
+    "company product launches of the walt disney company (dis)": {
+        "hit movie franchise release": "somewhat likely",
+        "average box office performance": "likely",
+        "major blockbuster failure": "unlikely"
+    },
+    "financial health of the walt disney company (dis)": {
+        "improving cash flow": "likely",
+        "steady debt management": "somewhat likely",
+        "significant cost overruns": "unlikely"
+    },
+    "merges and major acquisitions related to the walt disney company (dis)": {
+        "no major M&A activity": "very likely",
+        "divestiture of non-core assets": "somewhat likely",
+        "major acquisition attempt": "unlikely"
+    },
+    "regulatory changes and legal issues happened to the walt disney company (dis)": {
+        "status quo regulation": "very likely",
+        "labor dispute resolution": "somewhat likely",
+        "new antitrust action": "unlikely"
+    },
+    "company growth of gamestop corp (gme)": {
+        "continued niche retail operations": "likely",
+        "significant pivot success": "somewhat likely",
+        "rapid expansion into new sectors": "unlikely"
+    },
+    "company product launches of gamestop corp (gme)": {
+        "minimal new product impact": "very likely",
+        "successful NFT/platform launch": "somewhat likely",
+        "major technological breakthrough": "very unlikely"
+    },
+    "financial health of gamestop corp (gme)": {
+        "cash preservation focus": "very likely",
+        "debt reduction": "somewhat likely",
+        "profitability surge": "unlikely"
+    },
+    "merges and major acquisitions related to gamestop corp (gme)": {
+        "no M&A activity": "very likely",
+        "strategic partnership": "somewhat likely",
+        "acquisition by larger entity": "unlikely"
+    },
+    "regulatory changes and legal issues happened to gamestop corp (gme)": {
+        "no significant legal issues": "likely",
+        "retention of short-seller lawsuits": "somewhat likely",
+        "new federal investigation": "unlikely"
+    },
+    "company growth of alphabet, i.e. google (googl)": {
+        "AI-driven search efficiency gains": "very likely",
+        "steady cloud growth": "likely",
+        "advertising revenue decline": "unlikely"
+    },
+    "company product launches of alphabet, i.e. google (googl)": {
+        "Gemini AI integration success": "likely",
+        "mixed user adoption": "somewhat likely",
+        "product rejection": "unlikely"
+    },
+    "financial health of alphabet, i.e. google (googl)": {
+        "strong free cash flow": "very likely",
+        "operational efficiency improvements": "likely",
+        "cost structure instability": "unlikely"
+    },
+    "merges and major acquisitions related to alphabet, i.e. google (googl)": {
+        "no major M&A activity": "likely",
+        "small tech acquisition": "somewhat likely",
+        "large scale merger": "unlikely"
+    },
+    "regulatory changes and legal issues happened to alphabet, i.e. google (googl)": {
+        "ongoing antitrust trials": "very likely",
+        "favorable settlement": "somewhat likely",
+        "breakup order": "unlikely"
+    },
+    "company growth of meta platforms, i.e. facebook (meta)": {
+        "efficiency metaverse investments pay off": "likely",
+        "strong ad revenue growth": "very likely",
+        "user base stagnation": "unlikely"
+    },
+    "company product launches of meta platforms, i.e. facebook (meta)": {
+        "Reels monetization success": "very likely",
+        "VR headset sales boost": "somewhat likely",
+        "major platform failure": "unlikely"
+    },
+    "financial health of meta platforms, i.e. facebook (meta)": {
+        "excellent margin expansion": "very likely",
+        "steady investment returns": "likely",
+        "capital expenditure crisis": "unlikely"
+    },
+    "merges and major acquisitions related to meta platforms, i.e. facebook (meta)": {
+        "no major M&A activity": "likely",
+        "acquiring AI talent/startups": "somewhat likely",
+        "large industry consolidation": "unlikely"
+    },
+    "regulatory changes and legal issues happened to meta platforms, i.e. facebook (meta)": {
+        "privacy regulation compliance": "likely",
+        "antitrust pressure easing": "somewhat likely",
+        "severe regulatory fines": "unlikely"
+    },
+    "company growth of nvidia (nvda)": {
+        "explosive AI chip demand": "very likely",
+        "sustained data center growth": "very likely",
+        "consumer GPU slowdown": "somewhat likely"
+    },
+    "company product launches of nvidia (nvda)": {
+        "Blackwell architecture success": "very likely",
+        "software ecosystem lock-in": "very likely",
+        "competitive displacement": "unlikely"
+    },
+    "financial health of nvidia (nvda)": {
+        "record-breaking earnings": "very likely",
+        "high gross margins": "very likely",
+        "supply chain bottlenecks": "unlikely"
+    },
+    "merges and major acquisitions related to nvidia (nvda)": {
+        "no major M&A activity": "likely",
+        "strategic software acquisition": "somewhat likely",
+        "hardware competitor acquisition": "unlikely"
+    },
+    "regulatory changes and legal issues happened to nvidia (nvda)": {
+        "export control restrictions": "somewhat likely",
+        "standard antitrust review": "likely",
+        "ban on AI chip sales": "unlikely"
+    },
+    "company growth of s&p 500 (spy)": {
+        "moderate index appreciation": "very likely",
+        "tech-led rally": "likely",
+        "market correction": "somewhat likely"
+    },
+    "company product launches of s&p 500 (spy)": {
+        "N/A - Index Component Performance": "very likely",
+        "Sector rotation benefits": "somewhat likely",
+        "Broad sector decline": "unlikely"
+    },
+    "financial health of s&p 500 (spy)": {
+        "aggregate corporate earnings growth": "very likely",
+        "stable dividend yields": "likely",
+        "widespread earnings recession": "unlikely"
+    },
+    "merges and major acquisitions related to s&p 500 (spy)": {
+        "normal M&A volume": "likely",
+        "surge in deal activity": "somewhat likely",
+        "M&A freeze": "unlikely"
+    },
+    "regulatory changes and legal issues happened to s&p 500 (spy)": {
+        "neutral regulatory environment": "likely",
+        "sector-specific regulations": "somewhat likely",
+        "broad sweeping legislation": "unlikely"
+    }
+}

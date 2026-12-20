@@ -1,7 +1,10 @@
+import json
+
 import pytest
 from typer.testing import CliRunner
 
 from dellma import cli
+from dellma.storage import RunDirectory
 
 from .conftest import FakeLLM
 
@@ -48,6 +51,9 @@ def test_run_then_report(dellma, scratch):
     assert report.exit_code == 0, report.output
     assert "| qwen3.7-flash · cot | 0.0 | 0.0 | 65.7 | 0 | 2/120 |" in report.output
     assert "| random choice | 50.0 |" in report.output
+    assert f"## Reproduce\n\n```bash\ncd DeLLMa\n.venv/bin/dellma report \\\n  {runs}\n```" in (
+        report.output
+    )
 
 
 def test_evaluate_scores_a_run_again(dellma, scratch):
@@ -63,3 +69,27 @@ def test_unknown_preset_is_a_clear_error(dellma):
     result = dellma("run", *AGRICULTURE, "-m", "dellma-pairs")
     assert result.exit_code == 2
     assert "Available:" in result.output
+
+
+def test_another_seed_is_another_run_with_other_samples(dellma, scratch):
+    dellma("run", *AGRICULTURE, "-m", "dellma", "--limit", "1")
+    seeded = dellma("run", *AGRICULTURE, "-m", "dellma", "--limit", "1", "--seed", "1")
+    assert seeded.exit_code == 0, seeded.output
+    runs = scratch.runs_dir / "agriculture-2021" / "qwen3.7-flash"
+    plans = [
+        json.loads((runs / name / "problems" / "apple-avocado.json").read_text())["plan"]
+        for name in ("dellma", "dellma+seed=1")
+    ]
+    assert plans[0]["batches"] == plans[1]["batches"]  # the same actions and minibatches
+    assert plans[0]["samples"] != plans[1]["samples"]  # drawn from other states
+    assert RunDirectory(runs / "dellma+seed=1").load_config().seed == 1
+    assert not (runs / "dellma+seed=0").exists()
+
+
+def test_a_run_directory_refuses_another_seed(dellma, scratch):
+    dellma("run", *AGRICULTURE, "-m", "dellma", "--limit", "1")
+    again = dellma(
+        "run", *AGRICULTURE, "-m", "dellma", "--limit", "1", "--seed", "2", "--name", "dellma"
+    )
+    assert again.exit_code == 2
+    assert "different config (seed)" in again.output

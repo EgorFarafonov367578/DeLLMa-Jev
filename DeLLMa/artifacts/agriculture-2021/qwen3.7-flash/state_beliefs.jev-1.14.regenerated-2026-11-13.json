@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": 0.9,
+        "extreme heat": 0.09,
+        "normal precipitation": 0.01
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": 0.87,
+        "severe disruptions": 0.12,
+        "minimal disruptions": 0.01
+    },
+    "apple price change": {
+        "slight decrease (-5% to 0%)": 0.66,
+        "significant decrease (> -5%)": 0.08,
+        "increase (0% to +5%)": 0.26
+    },
+    "apple yield change": {
+        "slight increase (0% to +5%)": 0.71,
+        "significant increase (> +5%)": 0.07,
+        "decrease (< 0%)": 0.22
+    },
+    "avocado price change": {
+        "stable or slight decrease": 0.85,
+        "significant decrease": 0.03,
+        "increase": 0.12
+    },
+    "avocado yield change": {
+        "stable or slight decline": 0.92,
+        "significant decline": 0.05,
+        "increase": 0.03
+    },
+    "grape price change": {
+        "increase": 0.89,
+        "stable": 0.07,
+        "decrease": 0.04
+    },
+    "grape yield change": {
+        "increase": 0.7,
+        "stable": 0.19,
+        "decrease": 0.11
+    },
+    "grapefruit price change": {
+        "increase": 0.54,
+        "stable": 0.18,
+        "decrease": 0.28
+    },
+    "grapefruit yield change": {
+        "stable or slight increase": 0.18,
+        "significant increase": 0.01,
+        "decrease": 0.81
+    },
+    "lemon price change": {
+        "increase": 0.64,
+        "stable": 0.22,
+        "decrease": 0.14
+    },
+    "lemon yield change": {
+        "stable or slight decline": 0.95,
+        "significant decline": 0.03,
+        "increase": 0.02
+    },
+    "peach price change": {
+        "slight decrease": 0.12,
+        "stable": 0.23,
+        "increase": 0.65
+    },
+    "peach yield change": {
+        "increase": 0.81,
+        "stable": 0.13,
+        "decrease": 0.06
+    },
+    "pear price change": {
+        "stable or slight increase": 0.85,
+        "significant increase": 0.01,
+        "decrease": 0.14
+    },
+    "pear yield change": {
+        "increase": 0.92,
+        "stable": 0.07,
+        "decrease": 0.01
+    }
+}

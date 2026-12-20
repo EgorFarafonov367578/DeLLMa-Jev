@@ -59,8 +59,22 @@ class DomainConfig(BaseModel):
     products: list[ProductConfig]
     state_variables: StateVariablesConfig
     values_per_state_variable: int = 3
+    state_values: dict[str, list[str]] = {}
+    """Values of state variables fixed by the experimenter instead of enumerated by the LLM:
+    variable name (a template of `state_variables`) -> its values. The LLM only gives its belief
+    of each value, and the realized outcome is put on the grid by these labels."""
+    stable_band: float | None = None
+    """With fixed state values: a realized change within ± this share of zero is the value
+    labelled stable (`realized.py`). Default of `dellma forecast-table` for the domain."""
     context: Annotated[ContextConfig, Field(discriminator="kind")]
     ground_truth: Annotated[GroundTruthConfig, Field(discriminator="kind")]
+
+    @model_validator(mode="after")
+    def _state_values_are_of_state_variables(self) -> "DomainConfig":
+        names = self.state_variables.shared.keys() | self.state_variables.per_product.keys()
+        if unknown := sorted(set(self.state_values) - names):
+            raise ValueError(f"state_values of variables that are not state variables: {unknown}")
+        return self
 
 
 class Domain:
@@ -92,6 +106,24 @@ class Domain:
             Action(index, product, f"Action {index + 1}. {product.id}: {budget} {unit}")
             for index, product in enumerate(products)
         )
+
+    def fixed_values(self, products: Sequence[Product]) -> dict[str, tuple[str, ...]]:
+        """The experimenter's values of the state variables of a problem over `products` that
+        have some (`DomainConfig.state_values`)."""
+        config = self.config
+        shared, per_product = config.state_variables.shared, config.state_variables.per_product
+        fixed = {
+            render_string(name): tuple(values)
+            for name, values in config.state_values.items()
+            if name in shared
+        }
+        for product in products:
+            fixed |= {
+                render_string(name, product=product): tuple(values)
+                for name, values in config.state_values.items()
+                if name in per_product
+            }
+        return fixed
 
     def _state_variables(self, products: Sequence[Product]) -> dict[str, str]:
         variables = dict(self.config.state_variables.shared)

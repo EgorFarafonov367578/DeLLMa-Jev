@@ -10,16 +10,25 @@ from dellma.methods.chain_of_thought import ChainOfThought, ChainOfThoughtConfig
 from dellma.methods.cot_jev import CotJev, CotJevConfig
 from dellma.methods.dellma import DeLLMa, DeLLMaConfig
 from dellma.methods.direct import DirectConfig, DirectPrompting
+from dellma.methods.fixed_utility import FixedUtility, FixedUtilityConfig
 from dellma.methods.jev_zero_shot import JevZeroShot, JevZeroShotConfig
 
 type AnyMethodConfig = (
-    DirectConfig | ChainOfThoughtConfig | DeLLMaConfig | JevZeroShotConfig | CotJevConfig
+    DirectConfig
+    | ChainOfThoughtConfig
+    | DeLLMaConfig
+    | FixedUtilityConfig
+    | JevZeroShotConfig
+    | CotJevConfig
 )
 MethodConfig = Annotated[AnyMethodConfig, Field(discriminator="kind")]
 
 
 def uses_jev(config: AnyMethodConfig) -> bool:
-    return isinstance(config, DeLLMaConfig | JevZeroShotConfig | CotJevConfig) and config.uses_jev
+    return (
+        isinstance(config, DeLLMaConfig | FixedUtilityConfig | JevZeroShotConfig | CotJevConfig)
+        and config.uses_jev
+    )
 
 
 def build_method(config: AnyMethodConfig, jev: Jev | None = None) -> Method[Any, Any]:
@@ -31,6 +40,8 @@ def build_method(config: AnyMethodConfig, jev: Jev | None = None) -> Method[Any,
             return ChainOfThought(config)
         case DeLLMaConfig():
             return DeLLMa(config, jev)
+        case FixedUtilityConfig():
+            return FixedUtility(config)
         case JevZeroShotConfig():
             return JevZeroShot(config, jev)
         case CotJevConfig():

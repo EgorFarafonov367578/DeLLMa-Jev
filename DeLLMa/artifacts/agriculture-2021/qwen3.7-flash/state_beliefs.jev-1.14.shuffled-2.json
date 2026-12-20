@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": 0.01,
+        "extreme heat": 0.89,
+        "normal precipitation": 0.1
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": 0.01,
+        "severe disruptions": 0.13,
+        "minimal disruptions": 0.86
+    },
+    "apple price change": {
+        "slight decrease": 0.47,
+        "no significant change": 0.34,
+        "increase": 0.19
+    },
+    "apple yield change": {
+        "slight increase": 0.69,
+        "significant increase": 0.28,
+        "decrease": 0.03
+    },
+    "avocado price change": {
+        "stable to slight decrease": 0.85,
+        "significant decrease": 0.12,
+        "increase": 0.03
+    },
+    "avocado yield change": {
+        "stable": 0.4,
+        "slight increase": 0.46,
+        "decrease": 0.14
+    },
+    "grape price change": {
+        "increase": 0.04,
+        "stable": 0.9,
+        "decrease": 0.06
+    },
+    "grape yield change": {
+        "slight decrease": 0.71,
+        "stable": 0.16,
+        "increase": 0.13
+    },
+    "grapefruit price change": {
+        "increase": 0.51,
+        "stable": 0.21,
+        "decrease": 0.28
+    },
+    "grapefruit yield change": {
+        "slight increase": 0.08,
+        "stable": 0.07,
+        "decrease": 0.85
+    },
+    "lemon price change": {
+        "increase": 0.14,
+        "stable": 0.6,
+        "decrease": 0.26
+    },
+    "lemon yield change": {
+        "slight increase": 0.5,
+        "stable": 0.12,
+        "decrease": 0.38
+    },
+    "peach price change": {
+        "slight decrease": 0.56,
+        "stable": 0.16,
+        "increase": 0.28
+    },
+    "peach yield change": {
+        "increase": 0.05,
+        "stable": 0.14,
+        "decrease": 0.81
+    },
+    "pear price change": {
+        "stable to slight increase": 0.12,
+        "significant increase": 0.01,
+        "decrease": 0.87
+    },
+    "pear yield change": {
+        "increase": 0.07,
+        "stable": 0.01,
+        "decrease": 0.92
+    }
+}

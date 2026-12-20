@@ -3,6 +3,16 @@ I would like to adopt a decision making under uncertainty framework to make my d
 
 - {{ name }}: {{ description }}
 {%- endfor %}
+{%- if fixed_values %}
+
+
+The values of the following state variables are given. For each of them, use exactly these values as the keys of its JSON object, instead of enumerating your own:
+{%- for name, values in fixed_values.items() %}
+
+- {{ name }}: {{ values | join("; ") }}
+{%- endfor %}
+{{ "\n" }}
+{%- endif %}
 
 You should format your response as a JSON object with {{ variables | length }} keys, wherein each key should be a state variable from the list above. 
 

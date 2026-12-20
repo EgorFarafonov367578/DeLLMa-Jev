@@ -7,16 +7,22 @@ lets recorded runs be re-scored offline.
 import asyncio
 from abc import ABC, abstractmethod
 from collections import Counter
-from collections.abc import Awaitable, Iterable
+from collections.abc import Awaitable, Iterable, Mapping
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 from pydantic import BaseModel
 
 from dellma.beliefs import StateBeliefs
+from dellma.forecasting import ForecastControl, Forecaster
 from dellma.llm import AnswerSource
 from dellma.problem import DecisionProblem
 from dellma.prompting import PromptBuilder
+from dellma.workspace import Workspace
+
+if TYPE_CHECKING:
+    from dellma.config import ExperimentConfig
 
 SINGLE_VARIANT = "default"
 
@@ -38,6 +44,8 @@ class Method[PlanT, RecordT: BaseModel](ABC):
     """Whether Jev gives the probabilities of the state values."""
     forecasts_uniformly = False
     """Whether the state values get equal probabilities."""
+    forecast_control: ForecastControl | None = None
+    """The control a Jev state forecast is put through (`forecasting.ForecastControl`)."""
 
     def plan(
         self, problem: DecisionProblem, beliefs: StateBeliefs | None, rng: np.random.RandomState
@@ -63,6 +71,22 @@ class Method[PlanT, RecordT: BaseModel](ABC):
 
     def diagnostics(self, record: RecordT) -> Counter[str]:
         return Counter()
+
+    async def prepare(
+        self,
+        workspace: Workspace,
+        config: "ExperimentConfig",
+        forecaster: Forecaster,
+    ) -> None:
+        """Runs once before planning. Most methods need nothing beyond the forecast the runner
+        hands to `plan`; one that reads other runs or forecasts loads them here."""
+        return None
+
+    def analyze(
+        self, records: Mapping[str, RecordT], problems: Mapping[str, DecisionProblem]
+    ) -> BaseModel | None:
+        """What a run shows beyond its scores, e.g. how its decisions depend on the forecast."""
+        return None
 
 
 async def gather_answers[T](calls: Iterable[Awaitable[T]]) -> list[T]:

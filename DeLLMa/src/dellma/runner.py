@@ -80,6 +80,7 @@ class ExperimentRunner:
                 with_beliefs=self._method.needs_beliefs,
                 jev=self._forecasting_jev_name,
                 uniform=self._method.forecasts_uniformly,
+                control=self._method.forecast_control,
             ),
         )
 
@@ -91,8 +92,11 @@ class ExperimentRunner:
         if not pending:
             return RunResult(elicited=0, failed=[])
         forecaster = self._forecaster(llms, self._forecasting_jevs())
+        await self._method.prepare(self._workspace, self._config, forecaster)
         forecast = await forecaster.forecast(
-            with_beliefs=self._method.needs_beliefs, uniform=self._method.forecasts_uniformly
+            with_beliefs=self._method.needs_beliefs,
+            uniform=self._method.forecasts_uniformly,
+            control=self._method.forecast_control,
         )
         prompts = PromptBuilder(self._domain, forecast.context, forecast.beliefs)
         plans = self._plan_all_problems(forecast.beliefs)

@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": 0.99,
+        "normal": 0.01,
+        "heavy precipitation": 0.0
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": 0.79,
+        "severe disruptions": 0.19,
+        "minimal disruptions": 0.02
+    },
+    "apple price change": {
+        "decrease": 0.13,
+        "increase": 0.53,
+        "stable": 0.34
+    },
+    "apple yield change": {
+        "increase": 0.16,
+        "decrease": 0.75,
+        "stable": 0.09
+    },
+    "avocado price change": {
+        "increase": 0.53,
+        "stable": 0.2,
+        "decrease": 0.27
+    },
+    "avocado yield change": {
+        "decrease": 0.21,
+        "stable": 0.74,
+        "increase": 0.05
+    },
+    "grape price change": {
+        "increase": 0.82,
+        "stable": 0.1,
+        "decrease": 0.08
+    },
+    "grape yield change": {
+        "increase": 0.19,
+        "stable": 0.67,
+        "decrease": 0.14
+    },
+    "grapefruit price change": {
+        "increase": 0.34,
+        "stable": 0.16,
+        "decrease": 0.5
+    },
+    "grapefruit yield change": {
+        "decrease": 0.82,
+        "stable": 0.13,
+        "increase": 0.05
+    },
+    "lemon price change": {
+        "increase": 0.2,
+        "stable": 0.2,
+        "decrease": 0.6
+    },
+    "lemon yield change": {
+        "decrease": 0.36,
+        "stable": 0.06,
+        "increase": 0.58
+    },
+    "peach price change": {
+        "decrease": 0.36,
+        "stable": 0.21,
+        "increase": 0.43
+    },
+    "peach yield change": {
+        "increase": 0.07,
+        "stable": 0.14,
+        "decrease": 0.79
+    },
+    "pear price change": {
+        "increase": 0.78,
+        "stable": 0.13,
+        "decrease": 0.09
+    },
+    "pear yield change": {
+        "increase": 0.81,
+        "stable": 0.14,
+        "decrease": 0.05
+    }
+}

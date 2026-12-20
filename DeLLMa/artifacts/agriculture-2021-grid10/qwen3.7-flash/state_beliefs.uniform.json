@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": 0.3333333333333333,
+        "normal precipitation": 0.3333333333333333,
+        "extreme heat": 0.3333333333333333
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": 0.3333333333333333,
+        "severe disruptions": 0.3333333333333333,
+        "minimal disruptions": 0.3333333333333333
+    },
+    "apple price change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "apple yield change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "avocado price change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "avocado yield change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "grape price change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "grape yield change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "grapefruit price change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "grapefruit yield change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "lemon price change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "lemon yield change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "peach price change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "peach yield change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "pear price change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    },
+    "pear yield change": {
+        "decrease (more than 10%)": 0.3333333333333333,
+        "stable (within 10%)": 0.3333333333333333,
+        "increase (more than 10%)": 0.3333333333333333
+    }
+}

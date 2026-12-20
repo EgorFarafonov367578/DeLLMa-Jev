@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": 1.0,
+        "extreme heat": 0.0,
+        "normal precipitation": 0.0
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": 0.97,
+        "severe disruptions": 0.02,
+        "minimal disruptions": 0.01
+    },
+    "apple price change": {
+        "slight decrease": 0.42,
+        "no significant change": 0.23,
+        "increase": 0.35
+    },
+    "apple yield change": {
+        "slight increase": 0.4,
+        "significant increase": 0.01,
+        "decrease": 0.59
+    },
+    "avocado price change": {
+        "stable to slight decrease": 0.94,
+        "significant decrease": 0.02,
+        "increase": 0.04
+    },
+    "avocado yield change": {
+        "stable": 0.25,
+        "slight increase": 0.03,
+        "decrease": 0.72
+    },
+    "grape price change": {
+        "increase": 0.8,
+        "stable": 0.06,
+        "decrease": 0.14
+    },
+    "grape yield change": {
+        "slight decrease": 0.04,
+        "stable": 0.03,
+        "increase": 0.93
+    },
+    "grapefruit price change": {
+        "increase": 0.86,
+        "stable": 0.06,
+        "decrease": 0.08
+    },
+    "grapefruit yield change": {
+        "slight increase": 0.02,
+        "stable": 0.09,
+        "decrease": 0.89
+    },
+    "lemon price change": {
+        "increase": 0.82,
+        "stable": 0.07,
+        "decrease": 0.11
+    },
+    "lemon yield change": {
+        "slight increase": 0.04,
+        "stable": 0.16,
+        "decrease": 0.8
+    },
+    "peach price change": {
+        "slight decrease": 0.42,
+        "stable": 0.04,
+        "increase": 0.54
+    },
+    "peach yield change": {
+        "increase": 0.97,
+        "stable": 0.01,
+        "decrease": 0.02
+    },
+    "pear price change": {
+        "stable to slight increase": 0.29,
+        "significant increase": 0.0,
+        "decrease": 0.71
+    },
+    "pear yield change": {
+        "increase": 0.97,
+        "stable": 0.01,
+        "decrease": 0.02
+    }
+}

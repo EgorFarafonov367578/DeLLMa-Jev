@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": 0.78,
+        "heat dome/extreme heat": 0.2,
+        "normal/average conditions": 0.02
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": 0.9,
+        "severe disruptions": 0.09,
+        "minimal/no disruptions": 0.01
+    },
+    "apple price change": {
+        "decrease (more than 5%)": 0.11,
+        "stable (within 5%)": 0.8,
+        "increase (more than 5%)": 0.09
+    },
+    "apple yield change": {
+        "decrease (more than 5%)": 0.06,
+        "stable (within 5%)": 0.81,
+        "increase (more than 5%)": 0.13
+    },
+    "avocado price change": {
+        "decrease (more than 5%)": 0.16,
+        "stable (within 5%)": 0.64,
+        "increase (more than 5%)": 0.2
+    },
+    "avocado yield change": {
+        "decrease (more than 5%)": 0.3,
+        "stable (within 5%)": 0.65,
+        "increase (more than 5%)": 0.05
+    },
+    "grape price change": {
+        "decrease (more than 5%)": 0.02,
+        "stable (within 5%)": 0.13,
+        "increase (more than 5%)": 0.85
+    },
+    "grape yield change": {
+        "decrease (more than 5%)": 0.04,
+        "stable (within 5%)": 0.21,
+        "increase (more than 5%)": 0.75
+    },
+    "grapefruit price change": {
+        "decrease (more than 5%)": 0.21,
+        "stable (within 5%)": 0.26,
+        "increase (more than 5%)": 0.53
+    },
+    "grapefruit yield change": {
+        "decrease (more than 5%)": 0.79,
+        "stable (within 5%)": 0.18,
+        "increase (more than 5%)": 0.03
+    },
+    "lemon price change": {
+        "decrease (more than 5%)": 0.06,
+        "stable (within 5%)": 0.27,
+        "increase (more than 5%)": 0.67
+    },
+    "lemon yield change": {
+        "decrease (more than 5%)": 0.2,
+        "stable (within 5%)": 0.77,
+        "increase (more than 5%)": 0.03
+    },
+    "peach price change": {
+        "decrease (more than 5%)": 0.13,
+        "stable (within 5%)": 0.71,
+        "increase (more than 5%)": 0.16
+    },
+    "peach yield change": {
+        "decrease (more than 5%)": 0.05,
+        "stable (within 5%)": 0.12,
+        "increase (more than 5%)": 0.83
+    },
+    "pear price change": {
+        "decrease (more than 5%)": 0.15,
+        "stable (within 5%)": 0.7,
+        "increase (more than 5%)": 0.15
+    },
+    "pear yield change": {
+        "decrease (more than 5%)": 0.03,
+        "stable (within 5%)": 0.1,
+        "increase (more than 5%)": 0.87
+    }
+}

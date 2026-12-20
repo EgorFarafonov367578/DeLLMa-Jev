@@ -92,8 +92,20 @@ def plausible_answer(call_id: str, prompt: Prompt, answer_type: type[BaseModel])
     fields = {field.alias or name: field for name, field in answer_type.model_fields.items()}
     if "factors" in fields:
         return {name: ["demand"] if name == "factors" else f"about {name}" for name in fields}
+    beliefs = {"low": "likely", "same": "somewhat likely", "high": "unlikely"}
+    # a domain that fixes the values of some state variables lists them in the prompt
+    given = {}
+    if "The values of the following state variables are given" in prompt.user:
+        listed = prompt.user.split("The values of the following state variables are given")[-1]
+        given = {
+            variable: [value.strip() for value in values.split(";")]
+            for variable, values in re.findall(r"^- (.+?): (.+)$", listed, re.MULTILINE)
+        }
     return {
-        name: {"low": "likely", "same": "somewhat likely", "high": "unlikely"} for name in fields
+        name: dict(zip(given[name], beliefs.values(), strict=True))
+        if name in given
+        else dict(beliefs)
+        for name in fields
     }
 
 
@@ -115,6 +127,37 @@ class FakeJevServer:
         usage = {"input_tokens": 1, "output_tokens": 0}
         return httpx2.Response(
             200, json={"model": body["model"], "answers": answers, "usage": usage}
+        )
+
+
+class SoftJevServer:
+    """routerai's decisions API giving the three options of a choice 60/30/10%, in order."""
+
+    def __init__(self):
+        self.requests: list[dict[str, Any]] = []
+
+    def client(self, config: JevConfig, transcript: Transcript) -> Jev:
+        return Jev(config, transcript, Path("missing.env"), httpx2.MockTransport(self.handle))
+
+    def handle(self, request: httpx2.Request) -> httpx2.Response:
+        body = json.loads(request.content)
+        self.requests.append(body)
+        answers = {
+            name: {
+                "type": "choice",
+                "choice": next(iter(question["criteria"])),
+                "confidence": 0.6,
+                "probabilities": dict(zip(question["criteria"], (0.6, 0.3, 0.1), strict=True)),
+            }
+            for name, question in body["questions"].items()
+        }
+        return httpx2.Response(
+            200,
+            json={
+                "model": body["model"],
+                "answers": answers,
+                "usage": {"input_tokens": 1, "output_tokens": 0},
+            },
         )
 
 

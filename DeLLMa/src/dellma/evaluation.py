@@ -11,6 +11,7 @@ from pydantic import BaseModel
 from dellma.domain import Domain
 from dellma.ground_truth import GroundTruth, build_ground_truth
 from dellma.methods import Decision, Method, build_method
+from dellma.methods.fixed_utility import FixedUtilityAnalysis
 from dellma.problem import DecisionProblem
 from dellma.storage import RunDirectory
 from dellma.transcript import Usage
@@ -72,6 +73,8 @@ class RunEvaluation(BaseModel):
     variants: list[VariantEvaluation]
     diagnostics: dict[str, int]
     usage: Usage | None
+    analysis: FixedUtilityAnalysis | None = None
+    """Only a run with a fixed utility table has one: how its decisions depend on the forecast."""
 
 
 def evaluate_run(workspace: Workspace, run: RunDirectory) -> RunEvaluation:
@@ -91,6 +94,7 @@ def evaluate_run(workspace: Workspace, run: RunDirectory) -> RunEvaluation:
         variants=[_variant(name, results) for name, results in outcomes.items()],
         diagnostics=_total_diagnostics(method.diagnostics(record) for record in records.values()),
         usage=run.transcript.usage() if run.transcript_path.exists() else None,
+        analysis=method.analyze(records, problems),
     )
 
 
@@ -105,7 +109,7 @@ def _outcomes_by_variant(
         problem = problems[problem_id]
         true_utilities = ground_truth.utilities(problem.products)
         for variant, decision in method.decide(problem, record).items():
-            outcomes.setdefault(variant, []).append(_outcome(problem, decision, true_utilities))
+            outcomes.setdefault(variant, []).append(outcome(problem, decision, true_utilities))
     return outcomes
 
 
@@ -116,7 +120,7 @@ def _total_diagnostics(counters: Iterable[Counter[str]]) -> dict[str, int]:
     return dict(total)
 
 
-def _outcome(
+def outcome(
     problem: DecisionProblem, decision: Decision, true_utilities: list[float]
 ) -> ProblemOutcome:
     best = max(true_utilities)

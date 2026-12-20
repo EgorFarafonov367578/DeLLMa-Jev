@@ -1,0 +1,202 @@
+{
+    "economic health": {
+        "soft landing with moderate growth": 0.3333333333333333,
+        "recessionary slowdown": 0.3333333333333333,
+        "high inflation resurgence": 0.3333333333333333
+    },
+    "market sentiment and investor psychology": {
+        "bullish momentum in tech/AI": 0.3333333333333333,
+        "cautious optimism": 0.3333333333333333,
+        "fear of peak valuations": 0.3333333333333333
+    },
+    "political events and government policies": {
+        "status quo on interest rates": 0.3333333333333333,
+        "minor regulatory adjustments": 0.3333333333333333,
+        "major new fiscal stimulus": 0.3333333333333333
+    },
+    "natural disasters and other 'black swan' events": {
+        "no major global disruptions": 0.3333333333333333,
+        "localized supply chain issues": 0.3333333333333333,
+        "global pandemic resurgences": 0.3333333333333333
+    },
+    "geopolitical issues": {
+        "stable international relations": 0.3333333333333333,
+        "ongoing trade tensions": 0.3333333333333333,
+        "major escalation in conflicts": 0.3333333333333333
+    },
+    "company growth of advanced micro devices (amd)": {
+        "strong data center demand": 0.3333333333333333,
+        "modest consumer PC recovery": 0.3333333333333333,
+        "significant market share loss": 0.3333333333333333
+    },
+    "company product launches of advanced micro devices (amd)": {
+        "successful MI300 adoption": 0.3333333333333333,
+        "delayed or mixed reception": 0.3333333333333333,
+        "complete product failure": 0.3333333333333333
+    },
+    "financial health of advanced micro devices (amd)": {
+        "solid earnings growth": 0.3333333333333333,
+        "margin compression": 0.3333333333333333,
+        "earnings miss": 0.3333333333333333
+    },
+    "merges and major acquisitions related to advanced micro devices (amd)": {
+        "no major M&A activity": 0.3333333333333333,
+        "small strategic acquisition": 0.3333333333333333,
+        "large hostile takeover bid": 0.3333333333333333
+    },
+    "regulatory changes and legal issues happened to advanced micro devices (amd)": {
+        "standard antitrust scrutiny": 0.3333333333333333,
+        "favorable policy support": 0.3333333333333333,
+        "severe punitive regulation": 0.3333333333333333
+    },
+    "company growth of the walt disney company (dis)": {
+        "streaming profitability progress": 0.3333333333333333,
+        "park attendance stability": 0.3333333333333333,
+        "declining traditional media revenue": 0.3333333333333333
+    },
+    "company product launches of the walt disney company (dis)": {
+        "hit movie franchise release": 0.3333333333333333,
+        "average box office performance": 0.3333333333333333,
+        "major blockbuster failure": 0.3333333333333333
+    },
+    "financial health of the walt disney company (dis)": {
+        "improving cash flow": 0.3333333333333333,
+        "steady debt management": 0.3333333333333333,
+        "significant cost overruns": 0.3333333333333333
+    },
+    "merges and major acquisitions related to the walt disney company (dis)": {
+        "no major M&A activity": 0.3333333333333333,
+        "divestiture of non-core assets": 0.3333333333333333,
+        "major acquisition attempt": 0.3333333333333333
+    },
+    "regulatory changes and legal issues happened to the walt disney company (dis)": {
+        "status quo regulation": 0.3333333333333333,
+        "labor dispute resolution": 0.3333333333333333,
+        "new antitrust action": 0.3333333333333333
+    },
+    "company growth of gamestop corp (gme)": {
+        "continued niche retail operations": 0.3333333333333333,
+        "significant pivot success": 0.3333333333333333,
+        "rapid expansion into new sectors": 0.3333333333333333
+    },
+    "company product launches of gamestop corp (gme)": {
+        "minimal new product impact": 0.3333333333333333,
+        "successful NFT/platform launch": 0.3333333333333333,
+        "major technological breakthrough": 0.3333333333333333
+    },
+    "financial health of gamestop corp (gme)": {
+        "cash preservation focus": 0.3333333333333333,
+        "debt reduction": 0.3333333333333333,
+        "profitability surge": 0.3333333333333333
+    },
+    "merges and major acquisitions related to gamestop corp (gme)": {
+        "no M&A activity": 0.3333333333333333,
+        "strategic partnership": 0.3333333333333333,
+        "acquisition by larger entity": 0.3333333333333333
+    },
+    "regulatory changes and legal issues happened to gamestop corp (gme)": {
+        "no significant legal issues": 0.3333333333333333,
+        "retention of short-seller lawsuits": 0.3333333333333333,
+        "new federal investigation": 0.3333333333333333
+    },
+    "company growth of alphabet, i.e. google (googl)": {
+        "AI-driven search efficiency gains": 0.3333333333333333,
+        "steady cloud growth": 0.3333333333333333,
+        "advertising revenue decline": 0.3333333333333333
+    },
+    "company product launches of alphabet, i.e. google (googl)": {
+        "Gemini AI integration success": 0.3333333333333333,
+        "mixed user adoption": 0.3333333333333333,
+        "product rejection": 0.3333333333333333
+    },
+    "financial health of alphabet, i.e. google (googl)": {
+        "strong free cash flow": 0.3333333333333333,
+        "operational efficiency improvements": 0.3333333333333333,
+        "cost structure instability": 0.3333333333333333
+    },
+    "merges and major acquisitions related to alphabet, i.e. google (googl)": {
+        "no major M&A activity": 0.3333333333333333,
+        "small tech acquisition": 0.3333333333333333,
+        "large scale merger": 0.3333333333333333
+    },
+    "regulatory changes and legal issues happened to alphabet, i.e. google (googl)": {
+        "ongoing antitrust trials": 0.3333333333333333,
+        "favorable settlement": 0.3333333333333333,
+        "breakup order": 0.3333333333333333
+    },
+    "company growth of meta platforms, i.e. facebook (meta)": {
+        "efficiency metaverse investments pay off": 0.3333333333333333,
+        "strong ad revenue growth": 0.3333333333333333,
+        "user base stagnation": 0.3333333333333333
+    },
+    "company product launches of meta platforms, i.e. facebook (meta)": {
+        "Reels monetization success": 0.3333333333333333,
+        "VR headset sales boost": 0.3333333333333333,
+        "major platform failure": 0.3333333333333333
+    },
+    "financial health of meta platforms, i.e. facebook (meta)": {
+        "excellent margin expansion": 0.3333333333333333,
+        "steady investment returns": 0.3333333333333333,
+        "capital expenditure crisis": 0.3333333333333333
+    },
+    "merges and major acquisitions related to meta platforms, i.e. facebook (meta)": {
+        "no major M&A activity": 0.3333333333333333,
+        "acquiring AI talent/startups": 0.3333333333333333,
+        "large industry consolidation": 0.3333333333333333
+    },
+    "regulatory changes and legal issues happened to meta platforms, i.e. facebook (meta)": {
+        "privacy regulation compliance": 0.3333333333333333,
+        "antitrust pressure easing": 0.3333333333333333,
+        "severe regulatory fines": 0.3333333333333333
+    },
+    "company growth of nvidia (nvda)": {
+        "explosive AI chip demand": 0.3333333333333333,
+        "sustained data center growth": 0.3333333333333333,
+        "consumer GPU slowdown": 0.3333333333333333
+    },
+    "company product launches of nvidia (nvda)": {
+        "Blackwell architecture success": 0.3333333333333333,
+        "software ecosystem lock-in": 0.3333333333333333,
+        "competitive displacement": 0.3333333333333333
+    },
+    "financial health of nvidia (nvda)": {
+        "record-breaking earnings": 0.3333333333333333,
+        "high gross margins": 0.3333333333333333,
+        "supply chain bottlenecks": 0.3333333333333333
+    },
+    "merges and major acquisitions related to nvidia (nvda)": {
+        "no major M&A activity": 0.3333333333333333,
+        "strategic software acquisition": 0.3333333333333333,
+        "hardware competitor acquisition": 0.3333333333333333
+    },
+    "regulatory changes and legal issues happened to nvidia (nvda)": {
+        "export control restrictions": 0.3333333333333333,
+        "standard antitrust review": 0.3333333333333333,
+        "ban on AI chip sales": 0.3333333333333333
+    },
+    "company growth of s&p 500 (spy)": {
+        "moderate index appreciation": 0.3333333333333333,
+        "tech-led rally": 0.3333333333333333,
+        "market correction": 0.3333333333333333
+    },
+    "company product launches of s&p 500 (spy)": {
+        "N/A - Index Component Performance": 0.3333333333333333,
+        "Sector rotation benefits": 0.3333333333333333,
+        "Broad sector decline": 0.3333333333333333
+    },
+    "financial health of s&p 500 (spy)": {
+        "aggregate corporate earnings growth": 0.3333333333333333,
+        "stable dividend yields": 0.3333333333333333,
+        "widespread earnings recession": 0.3333333333333333
+    },
+    "merges and major acquisitions related to s&p 500 (spy)": {
+        "normal M&A volume": 0.3333333333333333,
+        "surge in deal activity": 0.3333333333333333,
+        "M&A freeze": 0.3333333333333333
+    },
+    "regulatory changes and legal issues happened to s&p 500 (spy)": {
+        "neutral regulatory environment": 0.3333333333333333,
+        "sector-specific regulations": 0.3333333333333333,
+        "broad sweeping legislation": 0.3333333333333333
+    }
+}

@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": "likely",
+        "normal precipitation": "somewhat likely",
+        "extreme heat": "somewhat unlikely"
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": "likely",
+        "severe disruptions": "somewhat likely",
+        "minimal disruptions": "somewhat unlikely"
+    },
+    "apple price change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "somewhat likely"
+    },
+    "apple yield change": {
+        "decrease (more than 10%)": "somewhat likely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "somewhat unlikely"
+    },
+    "avocado price change": {
+        "decrease (more than 10%)": "somewhat likely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "unlikely"
+    },
+    "avocado yield change": {
+        "decrease (more than 10%)": "somewhat likely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "unlikely"
+    },
+    "grape price change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "somewhat likely",
+        "increase (more than 10%)": "likely"
+    },
+    "grape yield change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "somewhat likely"
+    },
+    "grapefruit price change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "somewhat likely",
+        "increase (more than 10%)": "likely"
+    },
+    "grapefruit yield change": {
+        "decrease (more than 10%)": "likely",
+        "stable (within 10%)": "somewhat likely",
+        "increase (more than 10%)": "unlikely"
+    },
+    "lemon price change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "somewhat likely",
+        "increase (more than 10%)": "likely"
+    },
+    "lemon yield change": {
+        "decrease (more than 10%)": "likely",
+        "stable (within 10%)": "somewhat likely",
+        "increase (more than 10%)": "unlikely"
+    },
+    "peach price change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "somewhat likely"
+    },
+    "peach yield change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "somewhat likely",
+        "increase (more than 10%)": "likely"
+    },
+    "pear price change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "somewhat likely"
+    },
+    "pear yield change": {
+        "decrease (more than 10%)": "unlikely",
+        "stable (within 10%)": "likely",
+        "increase (more than 10%)": "somewhat likely"
+    }
+}

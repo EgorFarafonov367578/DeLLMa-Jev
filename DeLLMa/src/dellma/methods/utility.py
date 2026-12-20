@@ -40,16 +40,30 @@ def decide_by_expected_utility(
     rankings: Sequence[Sequence[int]],
     n_actions: int,
     config: AggregationConfig,
+    weights: Sequence[float] | None = None,
 ) -> Decision:
-    """`rankings[i]` ranks the pairs of `batches[i]` by their 1-based position in the prompt."""
+    """`rankings[i]` ranks the pairs of `batches[i]` by their 1-based position in the prompt.
+    `weights` re-weighs the samples; by default every sample counts equally."""
+    actions = np.asarray(sample_actions)
+    utilities = sample_utilities(sample_actions, batches, rankings, config)
+    expected = expected_utilities(utilities, actions, n_actions, weights)
+    return Decision(action=int(np.argmax(expected)), utilities=tuple(expected))
+
+
+def sample_utilities(
+    sample_actions: Sequence[int],
+    batches: Sequence[Sequence[int]],
+    rankings: Sequence[Sequence[int]],
+    config: AggregationConfig,
+) -> np.ndarray:
+    """The fitted utility of every sample, normalized as `config` says: the utility table a set
+    of rankings defines."""
     orders = [
         ranked_sample_ids(batch, rank, config.ranking_repair)
         for batch, rank in zip(batches, rankings, strict=True)
     ]
     actions = np.asarray(sample_actions)
-    utilities = fit_utilities(orders, len(actions), config)
-    expected = expected_utilities(normalize(utilities, actions, config), actions, n_actions)
-    return Decision(action=int(np.argmax(expected)), utilities=tuple(expected))
+    return normalize(fit_utilities(orders, len(actions), config), actions, config)
 
 
 def ranked_sample_ids(batch: Sequence[int], rank: Sequence[int], repair: str) -> list[int]:
@@ -85,14 +99,26 @@ def normalize(utilities: np.ndarray, actions: np.ndarray, config: AggregationCon
     return normalized
 
 
-def expected_utilities(utilities: np.ndarray, actions: np.ndarray, n_actions: int) -> list[float]:
-    """Monte Carlo estimate per action (paper eq. 3); an action without samples never wins."""
-    return [
-        float(utilities[actions == action].sum() / (actions == action).sum())
-        if (actions == action).any()
-        else -math.inf
-        for action in range(n_actions)
-    ]
+def expected_utilities(
+    utilities: np.ndarray,
+    actions: np.ndarray,
+    n_actions: int,
+    weights: Sequence[float] | None = None,
+) -> list[float]:
+    """Monte Carlo estimate per action (paper eq. 3); an action without samples, or whose samples
+    all weigh nothing, never wins. With `weights`, an action's samples are averaged weighted,
+    e.g. by the probability of their states under another forecast."""
+    weights = np.ones(len(utilities)) if weights is None else np.asarray(weights, dtype=float)
+    expected = []
+    for action in range(n_actions):
+        selected = actions == action
+        total = weights[selected].sum()  # 0.0 when the action has no samples
+        expected.append(
+            float((utilities[selected] * weights[selected]).sum() / total)
+            if total > 0
+            else -math.inf
+        )
+    return expected
 
 
 def _legacy_positions(rank: Sequence[int], batch_size: int) -> list[int]:

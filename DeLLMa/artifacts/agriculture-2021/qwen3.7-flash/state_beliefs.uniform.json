@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": 0.3333333333333333,
+        "extreme heat": 0.3333333333333333,
+        "normal precipitation": 0.3333333333333333
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": 0.3333333333333333,
+        "severe disruptions": 0.3333333333333333,
+        "minimal disruptions": 0.3333333333333333
+    },
+    "apple price change": {
+        "slight decrease": 0.3333333333333333,
+        "no significant change": 0.3333333333333333,
+        "increase": 0.3333333333333333
+    },
+    "apple yield change": {
+        "slight increase": 0.3333333333333333,
+        "significant increase": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "avocado price change": {
+        "stable to slight decrease": 0.3333333333333333,
+        "significant decrease": 0.3333333333333333,
+        "increase": 0.3333333333333333
+    },
+    "avocado yield change": {
+        "stable": 0.3333333333333333,
+        "slight increase": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "grape price change": {
+        "increase": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "grape yield change": {
+        "slight decrease": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "increase": 0.3333333333333333
+    },
+    "grapefruit price change": {
+        "increase": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "grapefruit yield change": {
+        "slight increase": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "lemon price change": {
+        "increase": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "lemon yield change": {
+        "slight increase": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "peach price change": {
+        "slight decrease": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "increase": 0.3333333333333333
+    },
+    "peach yield change": {
+        "increase": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "pear price change": {
+        "stable to slight increase": 0.3333333333333333,
+        "significant increase": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    },
+    "pear yield change": {
+        "increase": 0.3333333333333333,
+        "stable": 0.3333333333333333,
+        "decrease": 0.3333333333333333
+    }
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, TypeAdapter, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from dellma.domain import DomainConfig
 from dellma.jev import JevConfig
@@ -22,7 +22,9 @@ class ExperimentConfig(BaseModel):
     method: MethodConfig
     jev: JevConfig | None = None
     """Only for methods that ask Jev."""
-    seed: int = 0
+    seed: int = Field(0, ge=0)
+    """Seed of the state sampling; the LLM's answers are not seeded."""
+
     artifacts_from: str | None = None
     """Use the report summary and state forecast produced by another LLM (by its preset name)."""
 
@@ -51,12 +53,14 @@ class ExperimentSpec:
     artifacts_from: str | None = None
     jev: str | None = None
     """Used only if the method asks Jev, so one Jev can be given for several methods."""
+    seed: int = 0
 
     def compose(self, workspace: Workspace) -> ExperimentConfig:
         raw: dict[str, Any] = {
             "domain": read_preset(workspace, "domains", self.domain),
             "llm": read_preset(workspace, "llms", self.llm),
             "method": read_preset(workspace, "methods", self.method),
+            "seed": self.seed,
         }
         if uses_jev(_METHOD.validate_python(raw["method"])):
             if self.jev is None:
@@ -79,6 +83,10 @@ def load_domain(workspace: Workspace, name: str) -> DomainConfig:
 
 def load_llm(workspace: Workspace, name: str) -> LLMConfig:
     return LLMConfig.model_validate(read_preset(workspace, "llms", name))
+
+
+def load_jev(workspace: Workspace, name: str) -> JevConfig:
+    return JevConfig.model_validate(read_preset(workspace, "jevs", name))
 
 
 def read_preset(workspace: Workspace, kind: str, name: str) -> Any:

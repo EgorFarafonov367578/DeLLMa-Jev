@@ -1,0 +1,82 @@
+{
+    "climate condition": {
+        "drought": "likely",
+        "heat dome/extreme heat": "somewhat likely",
+        "normal/average conditions": "somewhat unlikely"
+    },
+    "supply chain disruptions": {
+        "moderate disruptions": "likely",
+        "severe disruptions": "somewhat likely",
+        "minimal/no disruptions": "somewhat unlikely"
+    },
+    "apple price change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat likely"
+    },
+    "apple yield change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat likely"
+    },
+    "avocado price change": {
+        "decrease (more than 5%)": "somewhat likely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat unlikely"
+    },
+    "avocado yield change": {
+        "decrease (more than 5%)": "somewhat likely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat unlikely"
+    },
+    "grape price change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "somewhat likely",
+        "increase (more than 5%)": "likely"
+    },
+    "grape yield change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat likely"
+    },
+    "grapefruit price change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "somewhat likely",
+        "increase (more than 5%)": "likely"
+    },
+    "grapefruit yield change": {
+        "decrease (more than 5%)": "likely",
+        "stable (within 5%)": "somewhat likely",
+        "increase (more than 5%)": "somewhat unlikely"
+    },
+    "lemon price change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "somewhat likely",
+        "increase (more than 5%)": "likely"
+    },
+    "lemon yield change": {
+        "decrease (more than 5%)": "likely",
+        "stable (within 5%)": "somewhat likely",
+        "increase (more than 5%)": "somewhat unlikely"
+    },
+    "peach price change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat likely"
+    },
+    "peach yield change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "somewhat likely",
+        "increase (more than 5%)": "likely"
+    },
+    "pear price change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat likely"
+    },
+    "pear yield change": {
+        "decrease (more than 5%)": "somewhat unlikely",
+        "stable (within 5%)": "likely",
+        "increase (more than 5%)": "somewhat likely"
+    }
+}

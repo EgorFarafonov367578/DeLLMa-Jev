@@ -17,7 +17,14 @@ from dellma.problem import ProblemSelection
 from dellma.runner import ExperimentRunner
 from dellma.storage import RunDirectory
 
-from .conftest import FakeJevServer, FakeLLM, compose, load_forecast, plausible_answer
+from .conftest import (
+    FakeJevServer,
+    FakeLLM,
+    SoftJevServer,
+    compose,
+    load_forecast,
+    plausible_answer,
+)
 
 
 def run_experiment(
@@ -195,3 +202,26 @@ def test_jev_scores_rank_pairs_by_descending_score():
 def test_borrowed_artifacts_are_never_generated(scratch):
     with pytest.raises(MissingArtifactError, match="dellma forecast --llm deepseek-v3"):
         run_experiment(scratch, "dellma", ProblemSelection(limit=1), artifacts_from="deepseek-v3")
+
+
+def test_a_control_forecast_runs_like_any_other_and_replays_jev(
+    tmp_path, workspace_factory, monkeypatch
+):
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    # artifacts of its own: the controls must be made of this test's Jev forecast, not of the
+    # project's cached one
+    isolated = workspace_factory(tmp_path, shared=("configs", "data"))
+    jev = SoftJevServer()
+    rankings = []  # LLM calls per run: the first one also writes the summary and the forecast
+    for method in ("dellma-jev-forecasting", "dellma-jev-oracle", "dellma-jev-shuffled"):
+        run, result, llm = run_experiment(
+            isolated, method, ProblemSelection(limit=1), jevs=jev.client, jev="jev-1.14"
+        )
+        assert (result.elicited, result.failed) == (1, [])
+        rankings.append([call for call in llm.calls if "/rank-" in call])
+        assert run.path.parent == isolated.runs_dir / "agriculture-2021/qwen3.7-flash/jev-1.14"
+        evaluation = evaluate_run(isolated, run)
+        assert evaluation.jev == "jev-1.14"
+        assert [variant.variant for variant in evaluation.variants] == ["pairs", "top1"]
+    assert [len(calls) for calls in rankings] == [5, 5, 5]  # 2 actions x 64 samples, 5 batches
+    assert len(jev.requests) == 1  # the controls are made of the forecast Jev gave once

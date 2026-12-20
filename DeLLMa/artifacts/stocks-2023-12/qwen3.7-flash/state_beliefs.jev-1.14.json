@@ -1,0 +1,202 @@
+{
+    "economic health": {
+        "soft landing with moderate growth": 0.76,
+        "recessionary slowdown": 0.06,
+        "high inflation resurgence": 0.18
+    },
+    "market sentiment and investor psychology": {
+        "bullish momentum in tech/AI": 0.97,
+        "cautious optimism": 0.02,
+        "fear of peak valuations": 0.01
+    },
+    "political events and government policies": {
+        "status quo on interest rates": 0.73,
+        "minor regulatory adjustments": 0.23,
+        "major new fiscal stimulus": 0.04
+    },
+    "natural disasters and other 'black swan' events": {
+        "no major global disruptions": 0.81,
+        "localized supply chain issues": 0.02,
+        "global pandemic resurgences": 0.17
+    },
+    "geopolitical issues": {
+        "stable international relations": 0.35,
+        "ongoing trade tensions": 0.45,
+        "major escalation in conflicts": 0.2
+    },
+    "company growth of advanced micro devices (amd)": {
+        "strong data center demand": 0.87,
+        "modest consumer PC recovery": 0.13,
+        "significant market share loss": 0.0
+    },
+    "company product launches of advanced micro devices (amd)": {
+        "successful MI300 adoption": 0.65,
+        "delayed or mixed reception": 0.34,
+        "complete product failure": 0.01
+    },
+    "financial health of advanced micro devices (amd)": {
+        "solid earnings growth": 0.94,
+        "margin compression": 0.05,
+        "earnings miss": 0.01
+    },
+    "merges and major acquisitions related to advanced micro devices (amd)": {
+        "no major M&A activity": 0.96,
+        "small strategic acquisition": 0.04,
+        "large hostile takeover bid": 0.0
+    },
+    "regulatory changes and legal issues happened to advanced micro devices (amd)": {
+        "standard antitrust scrutiny": 0.79,
+        "favorable policy support": 0.21,
+        "severe punitive regulation": 0.0
+    },
+    "company growth of the walt disney company (dis)": {
+        "streaming profitability progress": 0.4,
+        "park attendance stability": 0.02,
+        "declining traditional media revenue": 0.58
+    },
+    "company product launches of the walt disney company (dis)": {
+        "hit movie franchise release": 0.64,
+        "average box office performance": 0.15,
+        "major blockbuster failure": 0.21
+    },
+    "financial health of the walt disney company (dis)": {
+        "improving cash flow": 0.2,
+        "steady debt management": 0.32,
+        "significant cost overruns": 0.48
+    },
+    "merges and major acquisitions related to the walt disney company (dis)": {
+        "no major M&A activity": 0.89,
+        "divestiture of non-core assets": 0.05,
+        "major acquisition attempt": 0.06
+    },
+    "regulatory changes and legal issues happened to the walt disney company (dis)": {
+        "status quo regulation": 0.72,
+        "labor dispute resolution": 0.24,
+        "new antitrust action": 0.04
+    },
+    "company growth of gamestop corp (gme)": {
+        "continued niche retail operations": 1.0,
+        "significant pivot success": 0.0,
+        "rapid expansion into new sectors": 0.0
+    },
+    "company product launches of gamestop corp (gme)": {
+        "minimal new product impact": 0.98,
+        "successful NFT/platform launch": 0.02,
+        "major technological breakthrough": 0.0
+    },
+    "financial health of gamestop corp (gme)": {
+        "cash preservation focus": 0.95,
+        "debt reduction": 0.04,
+        "profitability surge": 0.01
+    },
+    "merges and major acquisitions related to gamestop corp (gme)": {
+        "no M&A activity": 0.99,
+        "strategic partnership": 0.0,
+        "acquisition by larger entity": 0.01
+    },
+    "regulatory changes and legal issues happened to gamestop corp (gme)": {
+        "no significant legal issues": 0.76,
+        "retention of short-seller lawsuits": 0.21,
+        "new federal investigation": 0.03
+    },
+    "company growth of alphabet, i.e. google (googl)": {
+        "AI-driven search efficiency gains": 0.35,
+        "steady cloud growth": 0.63,
+        "advertising revenue decline": 0.02
+    },
+    "company product launches of alphabet, i.e. google (googl)": {
+        "Gemini AI integration success": 0.66,
+        "mixed user adoption": 0.31,
+        "product rejection": 0.03
+    },
+    "financial health of alphabet, i.e. google (googl)": {
+        "strong free cash flow": 0.98,
+        "operational efficiency improvements": 0.02,
+        "cost structure instability": 0.0
+    },
+    "merges and major acquisitions related to alphabet, i.e. google (googl)": {
+        "no major M&A activity": 0.87,
+        "small tech acquisition": 0.12,
+        "large scale merger": 0.01
+    },
+    "regulatory changes and legal issues happened to alphabet, i.e. google (googl)": {
+        "ongoing antitrust trials": 1.0,
+        "favorable settlement": 0.0,
+        "breakup order": 0.0
+    },
+    "company growth of meta platforms, i.e. facebook (meta)": {
+        "efficiency metaverse investments pay off": 0.18,
+        "strong ad revenue growth": 0.81,
+        "user base stagnation": 0.01
+    },
+    "company product launches of meta platforms, i.e. facebook (meta)": {
+        "Reels monetization success": 0.77,
+        "VR headset sales boost": 0.21,
+        "major platform failure": 0.02
+    },
+    "financial health of meta platforms, i.e. facebook (meta)": {
+        "excellent margin expansion": 0.79,
+        "steady investment returns": 0.2,
+        "capital expenditure crisis": 0.01
+    },
+    "merges and major acquisitions related to meta platforms, i.e. facebook (meta)": {
+        "no major M&A activity": 0.64,
+        "acquiring AI talent/startups": 0.35,
+        "large industry consolidation": 0.01
+    },
+    "regulatory changes and legal issues happened to meta platforms, i.e. facebook (meta)": {
+        "privacy regulation compliance": 0.43,
+        "antitrust pressure easing": 0.54,
+        "severe regulatory fines": 0.03
+    },
+    "company growth of nvidia (nvda)": {
+        "explosive AI chip demand": 0.93,
+        "sustained data center growth": 0.07,
+        "consumer GPU slowdown": 0.0
+    },
+    "company product launches of nvidia (nvda)": {
+        "Blackwell architecture success": 0.95,
+        "software ecosystem lock-in": 0.03,
+        "competitive displacement": 0.02
+    },
+    "financial health of nvidia (nvda)": {
+        "record-breaking earnings": 0.88,
+        "high gross margins": 0.12,
+        "supply chain bottlenecks": 0.0
+    },
+    "merges and major acquisitions related to nvidia (nvda)": {
+        "no major M&A activity": 0.91,
+        "strategic software acquisition": 0.07,
+        "hardware competitor acquisition": 0.02
+    },
+    "regulatory changes and legal issues happened to nvidia (nvda)": {
+        "export control restrictions": 0.74,
+        "standard antitrust review": 0.22,
+        "ban on AI chip sales": 0.04
+    },
+    "company growth of s&p 500 (spy)": {
+        "moderate index appreciation": 0.9,
+        "tech-led rally": 0.08,
+        "market correction": 0.02
+    },
+    "company product launches of s&p 500 (spy)": {
+        "N/A - Index Component Performance": 1.0,
+        "Sector rotation benefits": 0.0,
+        "Broad sector decline": 0.0
+    },
+    "financial health of s&p 500 (spy)": {
+        "aggregate corporate earnings growth": 0.97,
+        "stable dividend yields": 0.01,
+        "widespread earnings recession": 0.02
+    },
+    "merges and major acquisitions related to s&p 500 (spy)": {
+        "normal M&A volume": 0.95,
+        "surge in deal activity": 0.02,
+        "M&A freeze": 0.03
+    },
+    "regulatory changes and legal issues happened to s&p 500 (spy)": {
+        "neutral regulatory environment": 0.8,
+        "sector-specific regulations": 0.05,
+        "broad sweeping legislation": 0.15
+    }
+}

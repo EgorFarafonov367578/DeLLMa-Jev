@@ -1,0 +1,11 @@
+# DeLLMa's step 4 with the utility table fixed. The scenarios, actions, rankings and aggregations
+# (hence the Bradley-Terry utilities and the rule of choice) are those of a finished
+# `dellma-uniform` run: nothing is asked again. The expected utility of every action is then
+# recomputed once per state forecast on that same table, so only the probabilities of the
+# scenarios change; `uniform` gives the source run's own decisions, one variant per forecast.
+# The scenarios were sampled from the uniform forecast, so a forecast concentrated on few of
+# them (Jev's usually is) weighs on few of them: `dellma report` shows how many, and what the
+# probabilities of one state variable alone do. The Jev model is chosen with --jev.
+kind: dellma_fixed_utility
+from_run: dellma-uniform
+forecasts: [uniform, llm, jev]

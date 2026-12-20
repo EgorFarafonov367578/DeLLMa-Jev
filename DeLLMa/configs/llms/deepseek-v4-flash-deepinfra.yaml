@@ -1,0 +1,6 @@
+# The model of deepseek-v4-flash through DeepInfra instead of Baidu, whose upstream answered
+# "rate-limited" to the ranking requests on 2026-12-20. Run with --artifacts-from
+# deepseek-v4-flash to decide on that LLM's report summary and state values.
+name: deepseek-v4-flash-deepinfra
+model: deepseek/deepseek-v4-flash
+provider: DeepInfra

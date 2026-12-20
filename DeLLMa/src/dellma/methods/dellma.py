@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from dellma.answers import RankingAnswer
 from dellma.beliefs import BeliefDistribution, StateBeliefs
+from dellma.forecasting import ForecastControl
 from dellma.jev import Jev
 from dellma.llm import AnswerSource
 from dellma.methods.base import Decision, Method, gather_answers
@@ -57,6 +58,25 @@ class UniformForecasting(BaseModel):
     kind: Literal["uniform"] = "uniform"
 
 
+class OracleJevForecasting(BaseModel):
+    """A control for the Jev forecast: Jev's probabilities, but the realized value of every
+    observed state variable gets the largest one (`forecasting.oracle_beliefs`)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["jev_oracle"] = "jev_oracle"
+
+
+class ShuffledJevForecasting(BaseModel):
+    """A control for the Jev forecast: Jev's probabilities shuffled over the values of every
+    state variable (`forecasting.shuffled_beliefs`), one order per `draw`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["jev_shuffled"] = "jev_shuffled"
+    draw: int = Field(1, ge=1)
+
+
 class LLMUtility(BaseModel):
     """The paper's step 3: the LLM ranks the pairs of each minibatch."""
 
@@ -79,7 +99,12 @@ class DeLLMaConfig(BaseModel):
 
     kind: Literal["dellma"] = "dellma"
     forecasting: Annotated[
-        LLMForecasting | JevForecasting | UniformForecasting, Field(discriminator="kind")
+        LLMForecasting
+        | JevForecasting
+        | UniformForecasting
+        | OracleJevForecasting
+        | ShuffledJevForecasting,
+        Field(discriminator="kind"),
     ] = LLMForecasting()
     """Where the probabilities of the state values come from; the values themselves are always
     enumerated by the LLM."""
@@ -90,7 +115,22 @@ class DeLLMaConfig(BaseModel):
 
     @property
     def uses_jev(self) -> bool:
-        return isinstance(self.forecasting, JevForecasting) or isinstance(self.utility, JevUtility)
+        return (
+            self.forecast_control is not None
+            or isinstance(self.forecasting, JevForecasting)
+            or isinstance(self.utility, JevUtility)
+        )
+
+    @property
+    def forecast_control(self) -> ForecastControl | None:
+        """The control the Jev forecast is put through, if the state forecast is one."""
+        match self.forecasting:
+            case OracleJevForecasting():
+                return ForecastControl(kind="oracle")
+            case ShuffledJevForecasting(draw=draw):
+                return ForecastControl(kind="shuffled", draw=draw)
+            case _:
+                return None
 
 
 class JevScores(BaseModel):
@@ -116,7 +156,10 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
 
     def __init__(self, config: DeLLMaConfig, jev: Jev | None = None):
         self.config = config
-        self.forecasts_with_jev = isinstance(config.forecasting, JevForecasting)
+        self.forecasts_with_jev = isinstance(
+            config.forecasting, JevForecasting | OracleJevForecasting | ShuffledJevForecasting
+        )
+        self.forecast_control = config.forecast_control
         self.forecasts_uniformly = isinstance(config.forecasting, UniformForecasting)
         self._jev = jev
 
@@ -190,11 +233,17 @@ class DeLLMa(Method[SamplingPlan, DeLLMaRecord]):
         return count_batches(self.config.sampling, problem.size)
 
     def diagnostics(self, record: DeLLMaRecord) -> Counter[str]:
-        batches_and_ranks = zip(record.plan.batches, record.rankings, strict=True)
-        return Counter(
-            rankings=len(record.rankings),
-            invalid_rankings=sum(
-                not is_valid_ranking(ranking.rank, len(batch))
-                for batch, ranking in batches_and_ranks
-            ),
-        )
+        return ranking_diagnostics(record.plan.batches, record.rankings)
+
+
+def ranking_diagnostics(
+    batches: Sequence[Sequence[int]], rankings: Sequence[RankingAnswer | JevScores]
+) -> Counter[str]:
+    """The rankings a run asked for, and how many of them were not a ranking of their batch."""
+    return Counter(
+        rankings=len(rankings),
+        invalid_rankings=sum(
+            not is_valid_ranking(ranking.rank, len(batch))
+            for batch, ranking in zip(batches, rankings, strict=True)
+        ),
+    )

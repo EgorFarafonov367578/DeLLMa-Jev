@@ -13,4 +13,4 @@ __pycache__/
 runs/
 results*/
 usage*.jsonl
-artifacts/**/transcript.jsonl
+artifacts/**/transcript*.jsonl

@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from dellma.config import config_differences
-from dellma.domain import Domain
+from dellma.domain import Domain, DomainConfig
 from dellma.sampling import PerActionSampling
 from dellma.storage import RunConfigMismatchError, RunDirectory
 from dellma.workspace import PresetNotFoundError
@@ -57,3 +57,23 @@ def test_domains_enumerate_all_subsets(workspace, domain, first_ids):
     assert len(problems) == 120
     assert [problem.id for problem in problems[:2]] == first_ids
     assert problems[0].actions[1].label.startswith("Action 2. ")
+
+
+def test_state_values_must_be_values_of_state_variables(workspace):
+    config = compose(workspace).domain.model_dump()
+    with pytest.raises(ValidationError, match=r"not state variables: \['harvest'\]"):
+        DomainConfig.model_validate({**config, "state_values": {"harvest": ["good", "bad"]}})
+
+
+def test_fixed_state_values_are_rendered_per_product(workspace):
+    domain = Domain(compose(workspace, domain="agriculture-2021-grid").domain)
+    grid = ("decrease (more than 5%)", "stable (within 5%)", "increase (more than 5%)")
+    fixed = domain.fixed_values(domain.products[:2])
+    assert list(fixed) == [
+        "apple price change",
+        "apple yield change",
+        "avocado price change",
+        "avocado yield change",
+    ]
+    assert set(fixed.values()) == {grid}
+    assert Domain(compose(workspace).domain).fixed_values(domain.products) == {}
