@@ -447,6 +447,7 @@ def test_rankings_on_the_command_line(dellma, scratch):
     assert len(thinner) == 2 and all(0 <= float(cell) <= 100 for cell in thinner)  # --kept 8,32
     assert rows[13].split("|")[1] == f" {pooled} " and rows[16].split("|")[1] == f" {pooled} "
     assert "--kept 8,32" in result.output
+    assert "--split-by apple --markdown\n```" in result.output  # the block repeats it as run
     broken = dellma("rankings", str(runs / "dellma-uniform"), "--kept", "many")
     assert broken.exit_code == 2 and "whole numbers" in broken.output
     assert "problems with apple" in result.output

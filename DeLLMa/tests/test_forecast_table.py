@@ -219,3 +219,4 @@ def test_forecast_table_on_the_command_line(workspace):
         "  --domain agriculture-2021 --llm qwen3.7-flash --problem apple-avocado"
         " --jev jev-1.14\n```"
     ) in result.output
+    assert result.output.count("## Reproduce") == 1  # once, with every preset in one --jev

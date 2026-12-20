@@ -111,3 +111,4 @@ def test_rules_on_the_command_line(workspace):
     assert "| first action | 8.3 | nothing |" in result.output
     assert "| realized directions | 43.1 |" in result.output
     assert "| directions Jev (jev-1.14) calls most likely | 55.7 |" in result.output
+    assert "--jev jev-1.14 --markdown\n```" in result.output  # the block repeats the command as run

@@ -188,8 +188,6 @@ def forecast_table(
         rows,
         actual,
         {
-            "llm_name": llm_name,
-            "jev_names": jev_names,
             "domain_name": domain_config.name,
             "problem_id": problem.id,
             "stable_band": stable_band,
@@ -206,7 +204,7 @@ def forecast_table_markdown(
     jev_name: str | Sequence[str] | None = None,
     stable_band: float | None = None,
 ) -> str:
-    """Build a reproducible Markdown table from cached forecasting artifacts."""
+    """Build the Markdown table from cached forecasting artifacts, with its quality metrics."""
     return markdown_forecast_table(
         forecast_table(
             workspace,
@@ -428,19 +426,6 @@ def _markdown(
         lines.append("| " + " | ".join([row.name, *cells]) + " |")
     lines.append("| " + " | ".join(["Actual", *(actual.variables[v] for v in variables)]) + " |")
     lines += _metrics_lines(variables, rows, scores)
-    lines += [
-        "",
-        "## Reproduce",
-        "",
-        "```bash",
-        "cd DeLLMa",
-        ".venv/bin/dellma forecast-table \\",
-        f"  -d {context['domain_name']} -l {context['llm_name']} \\",
-        f"  -p {context['problem_id']}",
-    ]
-    for name in context["jev_names"]:
-        lines[-1] += f" -j {name}"
-    lines += ["```", ""]
     return "\n".join(lines)
 
 

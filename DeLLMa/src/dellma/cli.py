@@ -237,6 +237,7 @@ def compare(
                 *_flags(
                     reference=reference, variant=variant, split_by=split_by, stability=stability
                 ),
+                "--markdown",
             ),
             markup=False,
             soft_wrap=True,
@@ -251,7 +252,7 @@ def report(context: typer.Context, runs: RunPaths, markdown: Markdown = False) -
         evaluations = [_latest_evaluation(workspace, run) for run in _find_runs(runs)]
     _print_results(evaluations, markdown)
     if markdown:
-        console.print(_reproduce("report", *runs), markup=False, soft_wrap=True)
+        console.print(_reproduce("report", *runs, "--markdown"), markup=False, soft_wrap=True)
 
 
 @app.command()
@@ -380,7 +381,11 @@ def rules(
     _print_tables([(title, header, rows)], markdown)
     if markdown:
         console.print(
-            _reproduce("rules", *_flags(domain=domain, llm=llm, jev=jev, stable_band=stable_band)),
+            _reproduce(
+                "rules",
+                *_flags(domain=domain, llm=llm, jev=jev, stable_band=stable_band),
+                "--markdown",
+            ),
             markup=False,
             soft_wrap=True,
         )
@@ -458,6 +463,7 @@ def rankings(
                     variant=variant,
                     split_by=split_by,
                 ),
+                "--markdown",
             ),
             markup=False,
             soft_wrap=True,

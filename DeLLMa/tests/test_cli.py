@@ -51,9 +51,8 @@ def test_run_then_report(dellma, scratch):
     assert report.exit_code == 0, report.output
     assert "| qwen3.7-flash · cot | 0.0 | 0.0 | 65.7 | 0 | 2/120 |" in report.output
     assert "| random choice | 50.0 |" in report.output
-    assert f"## Reproduce\n\n```bash\ncd DeLLMa\n.venv/bin/dellma report \\\n  {runs}\n```" in (
-        report.output
-    )
+    block = f"## Reproduce\n\n```bash\ncd DeLLMa\n.venv/bin/dellma report \\\n  {runs} --markdown"
+    assert f"{block}\n```" in report.output  # the block repeats the command as run
 
 
 def test_evaluate_scores_a_run_again(dellma, scratch):

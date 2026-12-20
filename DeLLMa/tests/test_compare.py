@@ -216,6 +216,7 @@ def test_compare_on_the_command_line(dellma, scratch):
     assert "| 0, 1 |" in result.output
     assert "accuracy with apple and without" in result.output
     assert "Same action from either half" in result.output
+    assert "--split-by apple --stability --markdown\n```" in result.output  # as run
     against = dellma(
         "compare", str(runs), "--reference", str(runs / "dellma-uniform"), "--markdown"
     )

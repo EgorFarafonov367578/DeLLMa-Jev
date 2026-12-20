@@ -64,8 +64,9 @@ problems and logged calls are not asked again.
 | `dellma rankings RUN [RUN ...] [--forecasts uniform,llm,jev] [-j jev-1.14] [--kept 4,8,16] [--variant pairs] [--split-by peach]` | read what DeLLMa runs' saved rankings are worth, without LLM calls: the situations in their tables, what weighing them differently decides, other forecasts' probabilities on the same tables (with their effective sample size and paired differences), what fewer situations per action decide, what the ranker compared and how often it repeated a comparison the same way; runs that differ by the seed only are pooled |
 | `dellma import-legacy results_qwen -d agriculture-2021 -l qwen3.7-flash` | import result folders of the original code |
 
-With `--markdown` the analysis commands end with a `## Reproduce` block: the command that prints
-the same text again (`dellma forecast-table` prints it always, unless `--image` is given).
+With `--markdown` the analysis commands end with a `## Reproduce` block: the same command, ending
+in `--markdown`, so running it again with `> file.md` rewrites a saved table text for text
+(`dellma forecast-table` prints the block always, unless `--image` is given).
 
 ## Configuration
 
