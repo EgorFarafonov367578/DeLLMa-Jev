@@ -46,7 +46,7 @@
 - [Ход рефакторинга](<Notes/DeLLMa/Рефакторинг/Ход рефакторинга.md>)
 - [План](<Notes/План.md>)
 
-**Таблицы** (`reports/`; в конце каждого файла — команда)
+**Таблицы** (`reports/`; в конце каждой таблицы — команда, последняя ссылка — обзор бенчмарков, текст без команды)
 
 - [decisions-agriculture-2021-deepseek-v4-flash](reports/controls/decisions-agriculture-2021-deepseek-v4-flash.md)
 - [decisions-agriculture-2021-qwen3.7-flash-jev-versions](reports/controls/decisions-agriculture-2021-qwen3.7-flash-jev-versions.md)
